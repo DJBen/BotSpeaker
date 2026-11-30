@@ -77,10 +77,10 @@ public sealed class RecallController
                 if (starting) {
                     var resource = "recall-test-screen";
                     if (body.ContainsKey("slide") || body.ContainsKey("preset")) {
-                        string? id = "harbor-cycle";
-                        if (body.ContainsKey("preset") && (body["preset"] is not JsonValue preset || !preset.TryGetValue<string>(out id)))
+                        string? presetId = "harbor-cycle";
+                        if (body.ContainsKey("preset") && (body["preset"] is not JsonValue preset || !preset.TryGetValue<string>(out presetId)))
                             throw new AppException("Unknown slide preset.");
-                        var deck = SlideDecks.FirstOrDefault(item => item.Id == id) ?? throw new AppException("Unknown slide preset.");
+                        var deck = SlideDecks.FirstOrDefault(item => item.Id == presetId) ?? throw new AppException("Unknown slide preset.");
                         var slide = 1;
                         if (body.ContainsKey("slide") && (body["slide"] is not JsonValue value || !value.TryGetValue<int>(out slide) || slide < 1 || slide > deck.Titles.Length))
                             throw new AppException("Choose a slide from 1 to 8.");
