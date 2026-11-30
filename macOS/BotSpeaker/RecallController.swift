@@ -4,6 +4,7 @@ import AVFoundation
 
 @MainActor @Observable
 final class RecallController {
+    static let slideTitles = ["Harbor Cycle", "Pilot brief", "Station network", "A typical ride", "Weekly ridership", "Rider feedback", "Rollout plan", "Decision requested"]
     static let regions = ["us-east-1", "us-west-2", "eu-central-1", "ap-northeast-1"]
     /// Statuses of bots that are no longer in their call and reject leave_call.
     static let departedStatuses: Set<String> = ["call_ended", "done", "fatal", "analysis_done", "analysis_failed", "media_expired", "recording_done"]
@@ -12,7 +13,6 @@ final class RecallController {
     var jobs: [[String: Any]] = []
     private(set) var screenshares: [String: [String: Any]] = [:]
     @ObservationIgnored private var screenRequests: Set<String> = []
-    @ObservationIgnored private let testScreen: Data?
     @ObservationIgnored private let session: URLSession
     @ObservationIgnored private let credentials = KeychainStore(account: "recall-api-key")
     @ObservationIgnored private var knownMeetingURLs: [String: String] = [:]
@@ -32,8 +32,8 @@ final class RecallController {
         for task in pending { await task.value }
         await waitForBotControls()
     }
-    init(session: URLSession = .shared, testScreen: Data? = nil) {
-        self.session = session; self.testScreen = testScreen; configured = key != nil
+    init(session: URLSession = .shared) {
+        self.session = session; configured = key != nil
     }
     private var key: String? {
         if let saved = try? credentials.read(), !saved.isEmpty { return saved }
@@ -61,7 +61,14 @@ final class RecallController {
             let starting = action == "screenshare-start"
             var payload: [String: Any]?
             if starting {
-                let image = try testScreen ?? Bundle.main.url(forResource: "recall-test-screen", withExtension: "jpg").map { try Data(contentsOf: $0) }
+                var resource = "recall-test-screen"
+                if let value = body["slide"] {
+                    guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+                          let slide = value as? Int, (1...Self.slideTitles.count).contains(slide)
+                    else { throw AppError("Choose a slide from 1 to 8.") }
+                    resource = "recall-slide-\(slide)"
+                }
+                let image = try Bundle.main.url(forResource: resource, withExtension: "jpg").map { try Data(contentsOf: $0) }
                 guard let image, !image.isEmpty else { throw AppError("Missing bundled Recall test screen.") }
                 let encoded = image.base64EncodedString()
                 guard encoded.count <= 1835008 else { throw AppError("Recall test screen exceeds the image size limit.") }

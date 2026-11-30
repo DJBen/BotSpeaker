@@ -61,7 +61,11 @@ try:
         for args in [(action,), (action, 'bot', '--wait'), (action, 'bot', '--file', '-')]:
             run(*args, code=usage_error_code)
             assert not calls
-    print('PASS: screen-share start/stop bodies; invalid options rejected before HTTP')
+    run('screenshare-start', 'bot', '--slide', '8')
+    assert calls[-1][1] == {'botId': 'bot', 'slide': 8}
+    run('screenshare-start', 'bot', '--slide', '9', code=usage_error_code)
+    assert not calls
+    print('PASS: screen-share start/stop bodies, preset selection, and invalid options')
 
     state = 'prepared'
     result = run('prepare', 'bot', 'hello', '--voice', 'voice', '--wait')

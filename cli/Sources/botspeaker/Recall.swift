@@ -7,6 +7,7 @@ struct Recall: AsyncParsableCommand {
     @OptionGroup var global: GlobalOptions
     @Argument var action: String = "status"
     @Argument var arguments: [String] = []
+    @Option(help: "Screen-share slide number (1–8).") var slide: Int?
     @Option var region: String?
     @Option var name: String = "BotSpeaker"
     @Option(help: "ElevenLabs voice ID; defaults to the app's selected voice.") var voice: String?
@@ -25,6 +26,7 @@ struct Recall: AsyncParsableCommand {
 
     func validate() throws {
         guard ["configure", "status", "list", "add", "remove", "remove-all", "screenshare-start", "screenshare-stop", "speak", "prepare", "dispatch", "cancel", "wait", "meeting-create", "meeting-start", "meeting-status", "meeting-skip", "meeting-stop", "meeting-wait"].contains(action) else { throw ValidationError("Unknown Recall action.") }
+        if let slide, action != "screenshare-start" || !(1...8).contains(slide) { throw ValidationError("--slide requires screenshare-start and a number from 1 to 8.") }
         if let startTurn, action != "meeting-start" || startTurn < 1 { throw ValidationError("--start-turn requires meeting-start and a positive turn number.") }
         if loop && repeatCount != nil { throw ValidationError("Use --loop or --repeat, not both.") }
         if let repeatCount, repeatCount < 1 { throw ValidationError("--repeat must be positive.") }
@@ -67,6 +69,7 @@ struct Recall: AsyncParsableCommand {
             func read(_ path: String) throws -> String {
                 path == "-" ? String(data: FileHandle.standardInput.readDataToEndOfFile(), encoding: .utf8) ?? "" : try String(contentsOfFile: path, encoding: .utf8)
             }
+            if let slide { body["slide"] = slide }
             if let startTurn { body["startTurn"] = startTurn }
             if let meeting { body["meetingId"] = meeting }
             if action == "add" {

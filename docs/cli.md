@@ -298,6 +298,7 @@ agents. Copy or symlink it into the agent's skills directory
 ## Recall meeting bots
 
 Use `botspeaker recall screenshare-start BOT_ID` to present a bundled test card,
+add `--slide 1` through `--slide 8` to select a mock presentation slide,
 and `botspeaker recall screenshare-stop BOT_ID` to stop sharing independently of
 speech or a running meeting plan. Use `botspeaker-cli` on Windows. These commands
 report Recall's API acceptance; confirm visibility in the meeting itself.

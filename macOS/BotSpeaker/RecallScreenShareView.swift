@@ -7,10 +7,17 @@ struct RecallScreenShareView: View {
         let name: String
         let status: String
     }
+    private static let thumbnails: [NSImage] = (1...RecallController.slideTitles.count).map { number in
+        guard let url = Bundle.main.url(forResource: "recall-slide-\(number)", withExtension: "jpg"),
+              let image = NSImage(contentsOf: url) else { return NSImage() }
+        return image
+    }
+
     let model: AppModel
     let bots: [Bot]
     var selectedBot: String? = nil
     @State private var selection = ""
+    @State private var slide = 1
     @State private var error: String?
 
     private var target: Bot? { bots.first { $0.id == (selectedBot ?? selection) } }
@@ -26,18 +33,26 @@ struct RecallScreenShareView: View {
                         ForEach(bots) { bot in Text(bot.name).tag(bot.id) }
                     }
                 } else if let target { Text("Presenting bot: \(target.name)") }
+                Text("Choose a slide").font(.headline)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 128, maximum: 190), spacing: 10)], alignment: .leading, spacing: 10) {
+                    ForEach(1...RecallController.slideTitles.count, id: \.self) { number in
+                        slideButton(number)
+                    }
+                }
                 HStack {
-                    Button("Share test screen") { request("screenshare-start") }
-                        .disabled(target == nil || busy || !["in_call_recording", "in_call_not_recording"].contains(target?.status ?? ""))
+                    Button("Share slide \(slide)") { request("screenshare-start") }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(!canShare || busy)
                     Button("Stop sharing") { request("screenshare-stop") }
-                        .disabled(target == nil || busy)
+                        .disabled(target == nil || busy || state == "stop_accepted")
                     if busy { ProgressView().controlSize(.small) }
                 }
-                if !state.isEmpty { Text(state.replacingOccurrences(of: "_", with: " ").capitalized).font(.caption) }
+                if let hint {
+                    Text(hint).font(.caption).foregroundStyle(.secondary)
+                }
                 if let message = error ?? target.flatMap({ model.recall.screenShare($0.id)?["error"] as? String }) {
                     Text(message).foregroundStyle(.red).font(.caption)
                 }
-                Text("Shows a test card from a remote bot. Sharing works independently of speech. Check the meeting to confirm it is visible; the host must allow this bot to present.").font(.caption).foregroundStyle(.secondary)
             }.padding(4)
         }
         .onChange(of: bots.map(\.id), initial: true) { _, ids in
@@ -46,11 +61,59 @@ struct RecallScreenShareView: View {
         .onChange(of: target?.id) { _, _ in error = nil }
     }
 
+    private var canShare: Bool {
+        ["in_call_recording", "in_call_not_recording"].contains(target?.status ?? "")
+    }
+
+    private var hint: String? {
+        guard let target else { return "Choose a slide now. Select a bot in the meeting to share it." }
+        if !canShare { return "You can choose a slide now. Sharing becomes available when \(target.name) is in the call." }
+        switch state {
+        case "starting": return "Sending slide to \(target.name)…"
+        case "stopping": return "Stopping screen share…"
+        case "stop_accepted": return "Stop request accepted."
+        case "start_accepted": return "Slide sent to \(target.name). Check the meeting to confirm it is visible."
+        default: return nil
+        }
+    }
+
+    private func slideButton(_ number: Int) -> some View {
+        let title = RecallController.slideTitles[number - 1]
+        let selected = number == slide
+        return Button {
+            slide = number
+        } label: {
+            VStack(alignment: .leading, spacing: 5) {
+                Image(nsImage: Self.thumbnails[number - 1])
+                    .resizable().aspectRatio(16.0 / 9, contentMode: .fit)
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                    .overlay(alignment: .topTrailing) {
+                        if selected {
+                            Image(systemName: "checkmark.circle.fill")
+                                .symbolRenderingMode(.palette)
+                                .foregroundStyle(.white, Color.accentColor)
+                                .padding(3)
+                        }
+                    }
+                Text("\(number). \(title)").font(.caption).lineLimit(1)
+            }
+            .padding(5)
+            .background(selected ? Color.accentColor.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 7))
+            .overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(selected ? Color.accentColor : Color.secondary.opacity(0.25), lineWidth: selected ? 2 : 1) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Slide \(number), \(title)")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
     private func request(_ action: String) {
         guard let target else { return }
         error = nil
+        var body: [String: Any] = ["botId": target.id]
+        if action == "screenshare-start" { body["slide"] = slide }
         Task { @MainActor in
-            do { _ = try await model.recall.handle(action, ["botId": target.id], model: model) }
+            do { _ = try await model.recall.handle(action, body, model: model) }
             catch { self.error = error.localizedDescription }
         }
     }

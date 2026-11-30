@@ -28,7 +28,15 @@ public static class RecallCommands
                 break;
             case "remove-all":
                 Allow("meeting"); body["meetingId"] = Option("meeting") ?? throw new ArgumentException("--meeting is required for remove-all."); break;
-            case "screenshare-start": case "screenshare-stop":
+            case "screenshare-start":
+                Allow("slide");
+                if (options.ContainsKey("slide")) {
+                    if (!int.TryParse(Option("slide"), out var slide) || slide is < 1 or > 8)
+                        throw new ArgumentException("--slide requires a number from 1 to 8.");
+                    body["slide"] = slide;
+                }
+                goto case "remove";
+            case "screenshare-stop":
             case "remove": maxArguments = 2; body["botId"] = Required(1, "Bot ID"); break;
             case "cancel": case "dispatch": case "wait":
             case "meeting-start": case "meeting-stop": case "meeting-skip": case "meeting-status": case "meeting-wait":

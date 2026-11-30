@@ -11,7 +11,7 @@ static partial class Cli
           status                                    configuration and local jobs
           add MEETING_URL [--name NAME]              join a meeting
           remove BOT_ID                             leave and cancel pending jobs
-          screenshare-start BOT_ID                  share the bundled test screen
+          screenshare-start BOT_ID [--slide 1-8]    share a preset slide or the test card
           screenshare-stop BOT_ID                   stop sharing, keep speech running
           speak BOT_ID TEXT [--voice ID] [--file PATH]
             [--at now|+SECONDS|ISO8601] [--loop | --repeat N] [--interval SECONDS]

@@ -77,15 +77,15 @@ meeting history.
 
 ## Screen sharing
 
-Select a bot on **Recall Bot** and choose **Share test screen** or **Stop sharing**.
+Select a bot on **Recall Bot** and pick one of eight numbered **Harbor Cycle** mock slides. On macOS, click a thumbnail to select it, then choose **Share slide** or **Stop sharing**.
 In **Host in Recall.ai**, the screen-share panel provides a presenting-bot picker
-from the speaker-bot step onward and stays available during preparation and live
-turn playback. The local host is excluded because this feature presents from a
+and stays available during preparation and live turn playback. On macOS you can
+preview and select a slide from the initial meeting setup, even before bots join. The local host is excluded because this feature presents from a
 remote Recall bot. Start is available once the bot is in the call; the meeting
 host must allow it to present.
 
 ```sh
-botspeaker recall screenshare-start BOT_ID
+botspeaker recall screenshare-start BOT_ID --slide 3
 botspeaker recall screenshare-stop BOT_ID
 botspeaker recall status --json
 ```
@@ -93,11 +93,13 @@ botspeaker recall status --json
 Use `botspeaker-cli` on Windows. Both commands also work for speaker bots in
 app-owned CLI meeting plans, independently of speech preparation, dispatch,
 skip, and stop. Stop sharing leaves the bot joined and does not cancel speech.
-The default content is a bundled 1280×720 JPEG test card; no hosted page, desktop
+Repeat the start command with another slide number to present it. Without `--slide`,
+the default content is a bundled 1280×720 JPEG test card; no hosted page, desktop
 capture permission, or additional presenter bot is needed.
 
 The authenticated loopback API exposes `POST /v1/recall/screenshare-start` and
 `POST /v1/recall/screenshare-stop`, each accepting `{"botId": "BOT_UUID"}`.
+The start request also accepts an optional integer `slide` from 1 to 8.
 They call Recall's [JPEG screenshare endpoint](https://docs.recall.ai/reference/bot_output_screenshare_create)
 using POST and DELETE respectively. Status includes a `screenshares` array;
 action responses contain `screenshare` with `botId`, `region`, `state`, and an

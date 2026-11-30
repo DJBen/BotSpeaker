@@ -212,7 +212,7 @@ struct RecallMeetingView: View {
                     Button("Reveal ground truth artifact") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                 }
                 if !plan.message.isEmpty { Text(plan.message).textSelection(.enabled) }
-                if plan.step > 0 && !plan.allSpeakersLocal {
+                if !plan.allSpeakersLocal {
                     RecallScreenShareView(model: model, bots: plan.speakers.filter { !$0.bot.isEmpty }.map { .init(id: $0.bot, name: $0.name, status: $0.status) })
                 }
                 if plan.running {

@@ -93,7 +93,7 @@ final class MockHTTP: URLProtocol, @unchecked Sendable {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [MockHTTP.self]
         let image = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[2]))
-        let controller = RecallController(session: URLSession(configuration: config), testScreen: image)
+        let controller = RecallController(session: URLSession(configuration: config))
         let model = AppModel()
         func request(_ action: String, _ body: [String: Any] = [:]) async throws -> [String: Any] {
             try await controller.handle(action, body, model: model)
@@ -154,6 +154,16 @@ final class MockHTTP: URLProtocol, @unchecked Sendable {
         let payload = try JSONSerialization.jsonObject(with: MockHTTP.screenBodies.last!) as! [String: Any]
         precondition(start.httpMethod == "POST" && start.url!.path(percentEncoded: true).hasSuffix("/\(MockHTTP.bot)/output_screenshare/"))
         precondition(payload["kind"] as? String == "jpeg" && Data(base64Encoded: payload["b64_data"] as! String) == image)
+        for slide in 1...8 {
+            _ = try await request("screenshare-start", ["botId": MockHTTP.bot, "slide": slide])
+            let payload = try JSONSerialization.jsonObject(with: MockHTTP.screenBodies.last!) as! [String: Any]
+            let url = URL(fileURLWithPath: CommandLine.arguments[2]).deletingLastPathComponent().appendingPathComponent("recall-slide-\(slide).jpg")
+            let expected = try Data(contentsOf: url)
+            precondition(Data(base64Encoded: payload["b64_data"] as! String) == expected)
+        }
+        for invalid: Any in [0, 9, true, "1", 2.5] {
+            do { _ = try await request("screenshare-start", ["botId": MockHTTP.bot, "slide": invalid]); fatalError("Accepted invalid slide") } catch {}
+        }
         let stopped = try await request("screenshare-stop", ["botId": MockHTTP.bot])
         precondition((stopped["screenshare"] as? [String: Any])?["state"] as? String == "stop_accepted")
         precondition(MockHTTP.screenRequests.last!.httpMethod == "DELETE" && MockHTTP.screenRequests.last!.httpBody == nil)

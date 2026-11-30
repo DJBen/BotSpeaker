@@ -11,7 +11,8 @@ public sealed class RecallScreenShareView : GroupBox
     private readonly RecallController controller;
     private readonly Func<Bot[]> source;
     private readonly ComboBox selection = new() { DisplayMemberPath = "Name", SelectedValuePath = "Id", MinWidth = 200 };
-    private readonly Button start = new() { Content = "Share test screen", Padding = new(12,5,12,5), Margin = new(0,8,8,8) };
+    private readonly ComboBox slides = new() { ItemsSource = RecallController.SlideTitles.Select((title, i) => $"{i + 1}. {title}").ToArray(), SelectedIndex = 0 };
+    private readonly Button start = new() { Content = "Share slide", Padding = new(12,5,12,5), Margin = new(0,8,8,8) };
     private readonly Button stop = new() { Content = "Stop sharing", Padding = new(12,5,12,5), Margin = new(0,8,8,8) };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -26,9 +27,12 @@ public sealed class RecallScreenShareView : GroupBox
         panel.Children.Add(new TextBlock { Text = "Presenting bot", Margin = new(0,0,0,4) });
         System.Windows.Automation.AutomationProperties.SetName(selection, "Presenting bot");
         panel.Children.Add(selection);
+        panel.Children.Add(new TextBlock { Text = "Slide", Margin = new(0,8,0,4) });
+        System.Windows.Automation.AutomationProperties.SetName(slides, "Slide");
+        panel.Children.Add(slides);
         var actions = new StackPanel { Orientation = Orientation.Horizontal };
         actions.Children.Add(start); actions.Children.Add(stop); panel.Children.Add(actions); panel.Children.Add(status);
-        panel.Children.Add(new TextBlock { Text = "Shows a test card from a remote bot. Sharing works independently of speech. Check the meeting to confirm it is visible; the host must allow this bot to present.", TextWrapping = TextWrapping.Wrap, Margin = new(0,6,0,0) });
+        panel.Children.Add(new TextBlock { Text = "Sharing works independently of speech. Check the meeting to confirm it is visible; the host must allow this bot to present.", TextWrapping = TextWrapping.Wrap, Margin = new(0,6,0,0) });
         selection.SelectionChanged += (_, _) => RefreshButtons();
         start.Click += async (_, _) => await Request("screenshare-start");
         stop.Click += async (_, _) => await Request("screenshare-stop");
@@ -60,7 +64,11 @@ public sealed class RecallScreenShareView : GroupBox
     {
         if (busy || selection.SelectedItem is not Bot bot) return;
         busy = true; RefreshButtons();
-        try { await controller.HandleAsync(action, new() { ["botId"] = bot.Id }); }
+        try {
+            var body = new System.Text.Json.Nodes.JsonObject { ["botId"] = bot.Id };
+            if (action == "screenshare-start") body["slide"] = slides.SelectedIndex + 1;
+            await controller.HandleAsync(action, body);
+        }
         catch (Exception error) { status.Text = error.Message; }
         finally { busy = false; RefreshButtons(); }
     }
