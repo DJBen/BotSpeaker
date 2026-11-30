@@ -1,0 +1,62 @@
+[
+  {
+    "id": "harbor-cycle",
+    "name": "Harbor Cycle",
+    "prefix": "recall-slide",
+    "titles": [
+      "Harbor Cycle",
+      "Pilot brief",
+      "Station network",
+      "A typical ride",
+      "Weekly ridership",
+      "Rider feedback",
+      "Rollout plan",
+      "Decision requested"
+    ]
+  },
+  {
+    "id": "night-sky",
+    "name": "Night Sky",
+    "prefix": "recall-slide-night-sky",
+    "titles": [
+      "Night Sky",
+      "Observing window",
+      "Star field",
+      "Observation log",
+      "Clear-sky hours",
+      "Field notes",
+      "Next session",
+      "Booking request"
+    ]
+  },
+  {
+    "id": "gallery-after-hours",
+    "name": "Gallery After Hours",
+    "prefix": "recall-slide-gallery-after-hours",
+    "titles": [
+      "Gallery After Hours",
+      "Trial format",
+      "Exhibition route",
+      "Visitor journey",
+      "Evening visits",
+      "Visitor voice",
+      "Opening checklist",
+      "Curator decision"
+    ]
+  },
+  {
+    "id": "juniper-coffee",
+    "name": "Juniper Coffee",
+    "prefix": "recall-slide-juniper-coffee",
+    "titles": [
+      "Juniper Coffee",
+      "Tasting panel",
+      "Flavor profile",
+      "Cupping method",
+      "Blend votes",
+      "Taster feedback",
+      "Roast schedule",
+      "Blend selection"
+    ]
+  }
+]

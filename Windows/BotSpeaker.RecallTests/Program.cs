@@ -45,10 +45,14 @@ internal static class Program
         var jpeg = Convert.FromBase64String(handler.Screens.Last().Body!["b64_data"]!.GetValue<string>());
         Check(handler.Screens.Last().Method == "POST" && jpeg.Length > 0 && jpeg[0] == 255 && jpeg[1] == 216, "screen share sends a bundled JPEG");
         var slideImages = new HashSet<string>();
-        for (int slide = 1; slide <= 8; slide++) {
-            await controller.HandleAsync("screenshare-start", new() { ["botId"] = bot, ["slide"] = slide });
-            Check(slideImages.Add(handler.Screens.Last().Body!["b64_data"]!.GetValue<string>()), "each preset sends a distinct bundled slide");
+        foreach (var deck in RecallController.SlideDecks) {
+            for (int slide = 1; slide <= 8; slide++) {
+                await controller.HandleAsync("screenshare-start", new() { ["botId"] = bot, ["preset"] = deck.Id, ["slide"] = slide });
+                Check(slideImages.Add(handler.Screens.Last().Body!["b64_data"]!.GetValue<string>()), "each preset sends a distinct bundled slide");
+            }
         }
+        Check(slideImages.Count == 32, "four eight-slide presets are available");
+        await Reject(() => controller.HandleAsync("screenshare-start", new() { ["botId"] = bot, ["preset"] = "missing" }), "invalid preset rejected");
         await Reject(() => controller.HandleAsync("screenshare-start", new() { ["botId"] = bot, ["slide"] = 9 }), "invalid slide rejected");
         await controller.HandleAsync("screenshare-stop", new() { ["botId"] = bot });
         Check(handler.Screens.Last().Method == "DELETE" && handler.Screens.Last().Body == null, "stop accepts empty 204 response");

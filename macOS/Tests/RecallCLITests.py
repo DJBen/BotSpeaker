@@ -63,6 +63,8 @@ try:
             assert not calls
     run('screenshare-start', 'bot', '--slide', '8')
     assert calls[-1][1] == {'botId': 'bot', 'slide': 8}
+    run('screenshare-start', 'bot', '--preset', 'night-sky', '--slide', '4')
+    assert calls[-1][1] == {'botId': 'bot', 'preset': 'night-sky', 'slide': 4}
     run('screenshare-start', 'bot', '--slide', '9', code=usage_error_code)
     assert not calls
     print('PASS: screen-share start/stop bodies, preset selection, and invalid options')

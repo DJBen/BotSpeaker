@@ -11,7 +11,8 @@ public sealed class RecallScreenShareView : GroupBox
     private readonly RecallController controller;
     private readonly Func<Bot[]> source;
     private readonly ComboBox selection = new() { DisplayMemberPath = "Name", SelectedValuePath = "Id", MinWidth = 200 };
-    private readonly ComboBox slides = new() { ItemsSource = RecallController.SlideTitles.Select((title, i) => $"{i + 1}. {title}").ToArray(), SelectedIndex = 0 };
+    private readonly ComboBox presets = new() { DisplayMemberPath = "Name", ItemsSource = RecallController.SlideDecks };
+    private readonly ComboBox slides = new();
     private readonly Button start = new() { Content = "Share slide", Padding = new(12,5,12,5), Margin = new(0,8,8,8) };
     private readonly Button stop = new() { Content = "Stop sharing", Padding = new(12,5,12,5), Margin = new(0,8,8,8) };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
@@ -27,6 +28,16 @@ public sealed class RecallScreenShareView : GroupBox
         panel.Children.Add(new TextBlock { Text = "Presenting bot", Margin = new(0,0,0,4) });
         System.Windows.Automation.AutomationProperties.SetName(selection, "Presenting bot");
         panel.Children.Add(selection);
+        panel.Children.Add(new TextBlock { Text = "Slide preset", Margin = new(0,8,0,4) });
+        System.Windows.Automation.AutomationProperties.SetName(presets, "Slide preset");
+        panel.Children.Add(presets);
+        presets.SelectionChanged += (_, _) => {
+            if (presets.SelectedItem is RecallController.SlideDeck deck) {
+                slides.ItemsSource = deck.Titles.Select((title, i) => $"{i + 1}. {title}").ToArray();
+                slides.SelectedIndex = 0;
+            }
+        };
+        presets.SelectedIndex = 0;
         panel.Children.Add(new TextBlock { Text = "Slide", Margin = new(0,8,0,4) });
         System.Windows.Automation.AutomationProperties.SetName(slides, "Slide");
         panel.Children.Add(slides);
@@ -66,7 +77,10 @@ public sealed class RecallScreenShareView : GroupBox
         busy = true; RefreshButtons();
         try {
             var body = new System.Text.Json.Nodes.JsonObject { ["botId"] = bot.Id };
-            if (action == "screenshare-start") body["slide"] = slides.SelectedIndex + 1;
+            if (action == "screenshare-start" && presets.SelectedItem is RecallController.SlideDeck deck) {
+                body["preset"] = deck.Id;
+                body["slide"] = slides.SelectedIndex + 1;
+            }
             await controller.HandleAsync(action, body);
         }
         catch (Exception error) { status.Text = error.Message; }

@@ -154,13 +154,18 @@ final class MockHTTP: URLProtocol, @unchecked Sendable {
         let payload = try JSONSerialization.jsonObject(with: MockHTTP.screenBodies.last!) as! [String: Any]
         precondition(start.httpMethod == "POST" && start.url!.path(percentEncoded: true).hasSuffix("/\(MockHTTP.bot)/output_screenshare/"))
         precondition(payload["kind"] as? String == "jpeg" && Data(base64Encoded: payload["b64_data"] as! String) == image)
-        for slide in 1...8 {
-            _ = try await request("screenshare-start", ["botId": MockHTTP.bot, "slide": slide])
-            let payload = try JSONSerialization.jsonObject(with: MockHTTP.screenBodies.last!) as! [String: Any]
-            let url = URL(fileURLWithPath: CommandLine.arguments[2]).deletingLastPathComponent().appendingPathComponent("recall-slide-\(slide).jpg")
-            let expected = try Data(contentsOf: url)
-            precondition(Data(base64Encoded: payload["b64_data"] as! String) == expected)
+        precondition(RecallController.slideDecks.count == 4)
+        for deck in RecallController.slideDecks {
+            precondition(deck.titles.count == 8)
+            for slide in 1...8 {
+                _ = try await request("screenshare-start", ["botId": MockHTTP.bot, "preset": deck.id, "slide": slide])
+                let payload = try JSONSerialization.jsonObject(with: MockHTTP.screenBodies.last!) as! [String: Any]
+                let url = URL(fileURLWithPath: CommandLine.arguments[2]).deletingLastPathComponent().appendingPathComponent(deck.resource(slide) + ".jpg")
+                let expected = try Data(contentsOf: url)
+                precondition(Data(base64Encoded: payload["b64_data"] as! String) == expected)
+            }
         }
+        do { _ = try await request("screenshare-start", ["botId": MockHTTP.bot, "preset": "missing"]); fatalError("Accepted invalid preset") } catch {}
         for invalid: Any in [0, 9, true, "1", 2.5] {
             do { _ = try await request("screenshare-start", ["botId": MockHTTP.bot, "slide": invalid]); fatalError("Accepted invalid slide") } catch {}
         }

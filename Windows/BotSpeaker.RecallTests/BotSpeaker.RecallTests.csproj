@@ -7,5 +7,6 @@
   <ItemGroup><Compile Include="../BotSpeaker/RecallController.cs" Link="RecallController.cs" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../BotSpeaker/recall-silence.mp3" LogicalName="BotSpeaker.recall-silence.mp3" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../BotSpeaker/recall-test-screen.jpg" LogicalName="BotSpeaker.recall-test-screen.jpg" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../macOS/BotSpeaker/recall-slide-decks.json" LogicalName="BotSpeaker.recall-slide-decks.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../macOS/BotSpeaker/recall-slide-*.jpg" LogicalName="BotSpeaker.%(Filename)%(Extension)" /></ItemGroup>
 </Project>

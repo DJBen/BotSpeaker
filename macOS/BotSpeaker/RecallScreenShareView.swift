@@ -7,16 +7,24 @@ struct RecallScreenShareView: View {
         let name: String
         let status: String
     }
-    private static let thumbnails: [NSImage] = (1...RecallController.slideTitles.count).map { number in
-        guard let url = Bundle.main.url(forResource: "recall-slide-\(number)", withExtension: "jpg"),
-              let image = NSImage(contentsOf: url) else { return NSImage() }
-        return image
-    }
+    private static let thumbnails: [String: NSImage] = {
+        var images: [String: NSImage] = [:]
+        for deck in RecallController.slideDecks {
+            for index in deck.titles.indices {
+                let resource = deck.resource(index + 1)
+                if let url = Bundle.main.url(forResource: resource, withExtension: "jpg") {
+                    images[resource] = NSImage(contentsOf: url)
+                }
+            }
+        }
+        return images
+    }()
 
     let model: AppModel
     let bots: [Bot]
     var selectedBot: String? = nil
     @State private var selection = ""
+    @State private var preset = "harbor-cycle"
     @State private var slide = 1
     @State private var error: String?
 
@@ -33,10 +41,16 @@ struct RecallScreenShareView: View {
                         ForEach(bots) { bot in Text(bot.name).tag(bot.id) }
                     }
                 } else if let target { Text("Presenting bot: \(target.name)") }
-                Text("Choose a slide").font(.headline)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 128, maximum: 190), spacing: 10)], alignment: .leading, spacing: 10) {
-                    ForEach(1...RecallController.slideTitles.count, id: \.self) { number in
-                        slideButton(number)
+                Picker("Slide preset", selection: $preset) {
+                    ForEach(RecallController.slideDecks) { deck in Text(deck.name).tag(deck.id) }
+                }
+                .onChange(of: preset) { _, _ in slide = 1 }
+                if let deck = RecallController.slideDecks.first(where: { $0.id == preset }) {
+                    Text("Choose a slide").font(.headline)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 128, maximum: 190), spacing: 10)], alignment: .leading, spacing: 10) {
+                        ForEach(deck.titles.indices, id: \.self) { index in
+                            slideButton(index + 1, deck: deck)
+                        }
                     }
                 }
                 HStack {
@@ -77,14 +91,14 @@ struct RecallScreenShareView: View {
         }
     }
 
-    private func slideButton(_ number: Int) -> some View {
-        let title = RecallController.slideTitles[number - 1]
+    private func slideButton(_ number: Int, deck: RecallController.SlideDeck) -> some View {
+        let title = deck.titles[number - 1]
         let selected = number == slide
         return Button {
             slide = number
         } label: {
             VStack(alignment: .leading, spacing: 5) {
-                Image(nsImage: Self.thumbnails[number - 1])
+                Image(nsImage: Self.thumbnails[deck.resource(number)] ?? NSImage())
                     .resizable().aspectRatio(16.0 / 9, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 4))
                     .overlay(alignment: .topTrailing) {
@@ -111,7 +125,10 @@ struct RecallScreenShareView: View {
         guard let target else { return }
         error = nil
         var body: [String: Any] = ["botId": target.id]
-        if action == "screenshare-start" { body["slide"] = slide }
+        if action == "screenshare-start" {
+            body["preset"] = preset
+            body["slide"] = slide
+        }
         Task { @MainActor in
             do { _ = try await model.recall.handle(action, body, model: model) }
             catch { self.error = error.localizedDescription }

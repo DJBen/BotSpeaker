@@ -36,7 +36,14 @@ public sealed class RecallController
     private readonly Dictionary<string, SemaphoreSlim> botLocks = [];
     private readonly Dictionary<string, TaskCompletionSource> preparedStarts = [];
     private readonly Dictionary<string, string> knownMeetingUrls = [];
-    internal static readonly string[] SlideTitles = ["Harbor Cycle", "Pilot brief", "Station network", "A typical ride", "Weekly ridership", "Rider feedback", "Rollout plan", "Decision requested"];
+    internal sealed record SlideDeck(string Id, string Name, string Prefix, string[] Titles);
+    internal static readonly SlideDeck[] SlideDecks = LoadDecks();
+    private static SlideDeck[] LoadDecks()
+    {
+        using var stream = typeof(RecallController).Assembly.GetManifestResourceStream("BotSpeaker.recall-slide-decks.json");
+        return stream == null ? [] : System.Text.Json.JsonSerializer.Deserialize<SlideDeck[]>(stream,
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+    }
     public static readonly string[] Regions = ["us-east-1", "us-west-2", "eu-central-1", "ap-northeast-1"];
     private string RegionPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BotSpeaker", "recall-region.txt");
     public string Region { get; private set; } = "us-east-1";
@@ -69,10 +76,15 @@ public sealed class RecallController
                 JsonObject? payload = null;
                 if (starting) {
                     var resource = "recall-test-screen";
-                    if (body.ContainsKey("slide")) {
-                        if (body["slide"] is not JsonValue value || !value.TryGetValue<int>(out var slide) || slide < 1 || slide > SlideTitles.Length)
+                    if (body.ContainsKey("slide") || body.ContainsKey("preset")) {
+                        string? id = "harbor-cycle";
+                        if (body.ContainsKey("preset") && (body["preset"] is not JsonValue preset || !preset.TryGetValue<string>(out id)))
+                            throw new AppException("Unknown slide preset.");
+                        var deck = SlideDecks.FirstOrDefault(item => item.Id == id) ?? throw new AppException("Unknown slide preset.");
+                        var slide = 1;
+                        if (body.ContainsKey("slide") && (body["slide"] is not JsonValue value || !value.TryGetValue<int>(out slide) || slide < 1 || slide > deck.Titles.Length))
                             throw new AppException("Choose a slide from 1 to 8.");
-                        resource = $"recall-slide-{slide}";
+                        resource = $"{deck.Prefix}-{slide}";
                     }
                     using var stream = typeof(RecallController).Assembly.GetManifestResourceStream($"BotSpeaker.{resource}.jpg")
                         ?? throw new AppException("Missing bundled Recall test screen.");
