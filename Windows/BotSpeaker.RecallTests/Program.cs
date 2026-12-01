@@ -44,6 +44,14 @@ internal static class Program
         Check(screen["screenshare"]?["state"]?.GetValue<string>() == "start_accepted", "screen share request accepted");
         var jpeg = Convert.FromBase64String(handler.Screens.Last().Body!["b64_data"]!.GetValue<string>());
         Check(handler.Screens.Last().Method == "POST" && jpeg.Length > 0 && jpeg[0] == 255 && jpeg[1] == 216, "screen share sends a bundled JPEG");
+        var path = System.IO.Path.GetTempFileName();
+        try {
+            System.IO.File.WriteAllBytes(path, jpeg);
+            var custom = SlideImage.Read(path);
+            await controller.HandleAsync("screenshare-image", new() { ["botId"] = bot, ["jpeg"] = custom.Jpeg });
+            Check(handler.Screens.Last().Body!["b64_data"]!.GetValue<string>() == custom.Jpeg, "chosen image goes to the presenting bot");
+        } finally { System.IO.File.Delete(path); }
+        await Reject(() => controller.HandleAsync("screenshare-image", new() { ["botId"] = bot, ["jpeg"] = "invalid" }), "invalid custom image rejected");
         var slideImages = new HashSet<string>();
         foreach (var deck in RecallController.SlideDecks) {
             for (int slide = 1; slide <= 8; slide++) {

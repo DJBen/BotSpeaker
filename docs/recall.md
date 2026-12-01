@@ -77,6 +77,11 @@ meeting history.
 
 ## Screen sharing
 
+On macOS and Windows, click **Choose image…** in the Screen share panel and select
+a PNG or JPEG from your computer. Check the thumbnail and filename, then click
+**Share image** once the presenting bot has joined. Choose another image to switch
+slides, or click **Use preset** to return to the bundled decks.
+
 Select a bot on **Recall Bot** and choose a **Slide preset**. Harbor Cycle, Night Sky, Gallery After Hours, and Juniper Coffee each have eight slides. Changing presets selects slide 1. On macOS, click a thumbnail to select it, then choose **Share slide** or **Stop sharing**.
 In **Host in Recall.ai**, the screen-share panel provides a presenting-bot picker
 and stays available during preparation and live turn playback. On macOS you can

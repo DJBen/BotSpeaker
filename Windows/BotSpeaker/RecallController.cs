@@ -65,16 +65,26 @@ public sealed class RecallController
         switch (action)
         {
             case "status": return Status();
-            case "screenshare-start": case "screenshare-stop":
+            case "screenshare-start": case "screenshare-image": case "screenshare-stop":
             {
                 var screenBot = BotId(body);
                 var screenRegion = Region;
                 var screenKey = Key ?? throw new AppException("Configure Recall first.");
                 var identity = screenRegion + ":" + screenBot;
                 if (screenRequests.Contains(identity)) throw new AppException("A screen-share request for this bot is already in progress.");
-                var starting = action == "screenshare-start";
+                var starting = action != "screenshare-stop";
                 JsonObject? payload = null;
-                if (starting) {
+                if (action == "screenshare-image") {
+                    var encoded = body["jpeg"]?.GetValue<string>();
+                    if (string.IsNullOrEmpty(encoded) || encoded.Length > 1_835_008)
+                        throw new AppException("Expected a JPEG within the Recall image size limit.");
+                    byte[] image;
+                    try { image = Convert.FromBase64String(encoded); }
+                    catch (FormatException) { throw new AppException("Expected a base64 JPEG."); }
+                    if (image.Length < 3 || image[0] != 0xff || image[1] != 0xd8 || image[2] != 0xff)
+                        throw new AppException("Expected a JPEG image.");
+                    payload = new() { ["kind"] = "jpeg", ["b64_data"] = encoded };
+                } else if (starting) {
                     var resource = "recall-test-screen";
                     if (body.ContainsKey("slide") || body.ContainsKey("preset")) {
                         string? presetId = "harbor-cycle";
