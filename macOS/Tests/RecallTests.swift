@@ -154,6 +154,9 @@ final class MockHTTP: URLProtocol, @unchecked Sendable {
         let payload = try JSONSerialization.jsonObject(with: MockHTTP.screenBodies.last!) as! [String: Any]
         precondition(start.httpMethod == "POST" && start.url!.path(percentEncoded: true).hasSuffix("/\(MockHTTP.bot)/output_screenshare/"))
         precondition(payload["kind"] as? String == "jpeg" && Data(base64Encoded: payload["b64_data"] as! String) == image)
+        _ = try await request("screenshare-image", ["botId": MockHTTP.bot, "jpeg": image.base64EncodedString()])
+        let custom = try JSONSerialization.jsonObject(with: MockHTTP.screenBodies.last!) as! [String: String]
+        precondition(custom == ["kind": "jpeg", "b64_data": image.base64EncodedString()])
         precondition(RecallController.slideDecks.count == 4)
         for deck in RecallController.slideDecks {
             precondition(deck.titles.count == 8)

@@ -1,4 +1,6 @@
 """Exercise either built CLI with a loopback fixture, never a paid API."""
+import base64
+from pathlib import Path
 import json
 import os
 import subprocess
@@ -67,6 +69,14 @@ try:
     assert calls[-1][1] == {'botId': 'bot', 'preset': 'night-sky', 'slide': 4}
     run('screenshare-start', 'bot', '--slide', '9', code=usage_error_code)
     assert not calls
+    if '--windows' not in sys.argv:
+        slide = str(Path(__file__).resolve().parents[1] / 'BotSpeaker' / 'recall-slide-1.jpg')
+        run('screenshare-start', 'bot', '--image', slide)
+        route, body = calls[-1]
+        assert route == '/v1/recall/screenshare-image' and body['botId'] == 'bot'
+        assert base64.b64decode(body['jpeg']).startswith(bytes.fromhex('ffd8ff'))
+        run('screenshare-start', 'bot', '--image', slide, '--slide', '2', code=usage_error_code)
+        assert not calls
     print('PASS: screen-share start/stop bodies, preset selection, and invalid options')
 
     state = 'prepared'
