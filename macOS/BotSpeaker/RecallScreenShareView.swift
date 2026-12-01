@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Shares the controller with CLI/API requests; independent of speech preparation and playback.
 struct RecallScreenShareView: View {
@@ -26,6 +27,7 @@ struct RecallScreenShareView: View {
     @State private var selection = ""
     @State private var preset = "harbor-cycle"
     @State private var slide = 1
+    @State private var customImage: (name: String, jpeg: Data, preview: NSImage)?
     @State private var error: String?
 
     private var target: Bot? { bots.first { $0.id == (selectedBot ?? selection) } }
@@ -41,10 +43,18 @@ struct RecallScreenShareView: View {
                         ForEach(bots) { bot in Text(bot.name).tag(bot.id) }
                     }
                 } else if let target { Text("Presenting bot: \(target.name)") }
+                HStack {
+                    Button("Choose image…", action: chooseImage)
+                    if let customImage {
+                        Image(nsImage: customImage.preview).resizable().scaledToFit().frame(width: 80, height: 45)
+                        Text(customImage.name).lineLimit(1).truncationMode(.middle)
+                        Button("Use preset") { self.customImage = nil }
+                    }
+                }
                 Picker("Slide preset", selection: $preset) {
                     ForEach(RecallController.slideDecks) { deck in Text(deck.name).tag(deck.id) }
                 }
-                .onChange(of: preset) { _, _ in slide = 1 }
+                .onChange(of: preset) { _, _ in slide = 1; customImage = nil }
                 if let deck = RecallController.slideDecks.first(where: { $0.id == preset }) {
                     Text("Choose a slide").font(.headline)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 128, maximum: 190), spacing: 10)], alignment: .leading, spacing: 10) {
@@ -54,7 +64,9 @@ struct RecallScreenShareView: View {
                     }
                 }
                 HStack {
-                    Button("Share slide \(slide)") { request("screenshare-start") }
+                    Button(customImage == nil ? "Share slide \(slide)" : "Share image") {
+                        request(customImage == nil ? "screenshare-start" : "screenshare-image")
+                    }
                         .buttonStyle(.borderedProminent)
                         .disabled(!canShare || busy)
                     Button("Stop sharing") { request("screenshare-stop") }
@@ -93,8 +105,9 @@ struct RecallScreenShareView: View {
 
     private func slideButton(_ number: Int, deck: RecallController.SlideDeck) -> some View {
         let title = deck.titles[number - 1]
-        let selected = number == slide
+        let selected = customImage == nil && number == slide
         return Button {
+            customImage = nil
             slide = number
         } label: {
             VStack(alignment: .leading, spacing: 5) {
@@ -121,11 +134,27 @@ struct RecallScreenShareView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
+    private func chooseImage() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let jpeg = try SlideImage.jpeg(from: url)
+            guard let preview = NSImage(data: jpeg) else { throw SlideImage.EncodingError.unreadable }
+            customImage = (url.lastPathComponent, jpeg, preview)
+            error = nil
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
     private func request(_ action: String) {
         guard let target else { return }
         error = nil
         var body: [String: Any] = ["botId": target.id]
-        if action == "screenshare-start" {
+        if action == "screenshare-image", let customImage {
+            body["jpeg"] = customImage.jpeg.base64EncodedString()
+        } else if action == "screenshare-start" {
             body["preset"] = preset
             body["slide"] = slide
         }
