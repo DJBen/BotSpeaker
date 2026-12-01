@@ -64,16 +64,21 @@ final class RecallController {
         }
         switch action {
         case "status": return status()
-        case "screenshare-start", "screenshare-stop":
+        case "screenshare-start", "screenshare-image", "screenshare-stop":
             let bot = try botID(body)
             let requestRegion = region
             let requestKey = key
             let identity = requestRegion + ":" + bot
             guard !screenRequests.contains(identity) else { throw AppError("A screen-share request for this bot is already in progress.") }
             guard let requestKey else { throw AppError("Configure Recall first.") }
-            let starting = action == "screenshare-start"
+            let starting = action != "screenshare-stop"
             var payload: [String: Any]?
-            if starting {
+            if action == "screenshare-image" {
+                guard let encoded = body["jpeg"] as? String, encoded.utf8.count <= 1_835_008,
+                      let bytes = Data(base64Encoded: encoded), bytes.starts(with: [0xff, 0xd8, 0xff])
+                else { throw AppError("Expected a base64 JPEG within the Recall image size limit.") }
+                payload = ["kind": "jpeg", "b64_data": encoded]
+            } else if starting {
                 var resource = "recall-test-screen"
                 if body["slide"] != nil || body["preset"] != nil {
                     let id = body["preset"] ?? "harbor-cycle"

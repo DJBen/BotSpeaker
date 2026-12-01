@@ -297,6 +297,8 @@ agents. Copy or symlink it into the agent's skills directory
 
 ## Recall meeting bots
 
+On macOS, use `botspeaker recall screenshare-start BOT_ID --image ./slide.png` to share a local image. The CLI converts it to JPEG and fits it within Recall’s upload limit.
+
 Use `botspeaker recall screenshare-start BOT_ID` to present a bundled test card,
 add `--slide 1` through `--slide 8` to select a mock presentation slide, choose a deck with `--preset harbor-cycle|night-sky|gallery-after-hours|juniper-coffee`,
 and `botspeaker recall screenshare-stop BOT_ID` to stop sharing independently of

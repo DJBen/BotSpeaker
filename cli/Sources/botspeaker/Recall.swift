@@ -1,6 +1,8 @@
 import ArgumentParser
 import Foundation
 import Darwin
+import ImageIO
+import UniformTypeIdentifiers
 
 struct Recall: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Control Recall meeting bots and schedule prerecorded speech.", discussion: "Actions: configure, status, list, add, remove, remove-all, screenshare-start, screenshare-stop, speak, prepare, dispatch, cancel, wait, meeting-create, meeting-start, meeting-status, meeting-skip, meeting-stop, meeting-wait. Use --meeting for scoped list/removal, --file for invitations or JSON plans, and --wait for speech or meeting completion. Keep the app running and awake. Scheduling controls dispatch, not exact playback. Cancellation stops future dispatches only.")
@@ -9,6 +11,7 @@ struct Recall: AsyncParsableCommand {
     @Argument var arguments: [String] = []
     @Option(help: "Slide preset: harbor-cycle, night-sky, gallery-after-hours, or juniper-coffee.") var preset: String?
     @Option(help: "Screen-share slide number (1–8).") var slide: Int?
+    @Option(help: "Path to a custom presentation image for screenshare-start.") var image: String?
     @Option var region: String?
     @Option var name: String = "BotSpeaker"
     @Option(help: "ElevenLabs voice ID; defaults to the app's selected voice.") var voice: String?
@@ -25,8 +28,32 @@ struct Recall: AsyncParsableCommand {
     @Option(help: "One-based turn to begin at; meeting-start only (including after stopping).") var startTurn: Int?
     @Option(help: "Maximum wait in seconds; work continues after timeout.") var timeout: Double = 3600
 
+    private static func encodeSlide(_ path: String) throws -> String {
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 1920
+        ]
+        guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil),
+              let slide = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+        else { throw ValidationError("Cannot read the presentation image.") }
+        for quality in [0.9, 0.75, 0.5] {
+            let bytes = NSMutableData()
+            guard let writer = CGImageDestinationCreateWithData(bytes, UTType.jpeg.identifier as CFString, 1, nil)
+            else { break }
+            CGImageDestinationAddImage(writer, slide, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+            if CGImageDestinationFinalize(writer), bytes.length <= 1_376_256 {
+                return (bytes as Data).base64EncodedString()
+            }
+        }
+        throw ValidationError("Cannot fit the presentation image within Recall's size limit.")
+    }
+
     func validate() throws {
         guard ["configure", "status", "list", "add", "remove", "remove-all", "screenshare-start", "screenshare-stop", "speak", "prepare", "dispatch", "cancel", "wait", "meeting-create", "meeting-start", "meeting-status", "meeting-skip", "meeting-stop", "meeting-wait"].contains(action) else { throw ValidationError("Unknown Recall action.") }
+        if image != nil && (action != "screenshare-start" || preset != nil || slide != nil) {
+            throw ValidationError("--image requires screenshare-start and cannot be combined with --preset or --slide.")
+        }
         if preset != nil && action != "screenshare-start" { throw ValidationError("--preset requires screenshare-start.") }
         if let slide, action != "screenshare-start" || !(1...8).contains(slide) { throw ValidationError("--slide requires screenshare-start and a number from 1 to 8.") }
         if let startTurn, action != "meeting-start" || startTurn < 1 { throw ValidationError("--start-turn requires meeting-start and a positive turn number.") }
@@ -71,6 +98,7 @@ struct Recall: AsyncParsableCommand {
             func read(_ path: String) throws -> String {
                 path == "-" ? String(data: FileHandle.standardInput.readDataToEndOfFile(), encoding: .utf8) ?? "" : try String(contentsOfFile: path, encoding: .utf8)
             }
+            if let image { body["jpeg"] = try Self.encodeSlide(image) }
             if let preset { body["preset"] = preset }
             if let slide { body["slide"] = slide }
             if let startTurn { body["startTurn"] = startTurn }
@@ -101,7 +129,7 @@ struct Recall: AsyncParsableCommand {
             if action == "wait" || action == "meeting-wait" {
                 response = try await waitFor(arguments[0], meeting: action == "meeting-wait", prepared: false, client: client)
             } else {
-                response = try await client.post("/v1/recall/" + action, body: body)
+                response = try await client.post("/v1/recall/" + (image == nil ? action : "screenshare-image"), body: body)
                 if wait {
                     let isMeeting = action == "meeting-start"
                     guard let id = (response[isMeeting ? "meeting" : "job"] as? [String: Any])?["id"] as? String else { throw ValidationError("Recall did not return an ID.") }
