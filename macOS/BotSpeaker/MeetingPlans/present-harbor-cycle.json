@@ -12,7 +12,7 @@
   "turns": [
     {
       "speaker": 1,
-      "text": "Before we decide whether to keep bikes on the harbor, picture someone stepping off the ferry with ten minutes to get to work. Did our six-week pilot actually help that rider?",
+      "text": "Good morning. I'm {{speaker_1}}, the transit planner for Harbor Cycle. Think about the last person off the morning ferry. They can see their office across the harbor, but they've still got the least predictable part of their commute ahead of them. Six weeks ago we put bikes on that stretch. Today we have to decide whether to give the pilot another four weeks, and specifically what we'd learn by staying out there in the evening.",
       "slideCue": {
         "preset": "harbor-cycle",
         "slide": 1
@@ -20,11 +20,11 @@
     },
     {
       "speaker": 2,
-      "text": "The best place to start is what we put on the street."
+      "text": "I'm {{speaker_2}}, and I look after the stations. My end of this starts before anyone takes a ride. Is there a bike at the landing when the boat comes in? When that person gets to work, is there a place to put it? Those sound like two separate questions on a spreadsheet. For the person holding the handlebars they're one trip, and I'd like us to keep both ends in mind as we read the numbers."
     },
     {
       "speaker": 2,
-      "text": "We had forty-eight bikes spread across three commuter stations. That let us test one connection between transit and work. Which part of that connection worries you?",
+      "text": "Here are the dimensions of the test. Six weeks, three commuter stations, forty-eight bikes in service. If you divided the bikes evenly, you'd get sixteen at each station. That's a useful bit of arithmetic and a pretty poor operating plan. A ferry unloads a lot of people in a few minutes. An office empties on a different clock. A good starting mix at eight in the morning can be exactly the wrong mix at five.",
       "slideCue": {
         "preset": "harbor-cycle",
         "slide": 2
@@ -32,11 +32,11 @@
     },
     {
       "speaker": 1,
-      "text": "The return trip. A bike at the ferry in the morning is only half a commute."
+      "text": "That was the point of keeping the pilot to one corridor. We could follow a bike from a transit arrival to the workplace end of the journey and ask where the connection broke down. Forty-eight tells us what we supplied. It doesn't tell us how often a rider found what they needed. Let's put the three station names on the map so we can talk about a particular commute."
     },
     {
       "speaker": 1,
-      "text": "Here are the ferry landing, market square, and tech campus. If bikes collect at the campus, where would you put the crew?",
+      "text": "Start with your finger at the ferry landing and trace the route to the tech campus. Market square gives us a third place to pick up or leave a bike along that corridor. Now run your finger back the other way. A bike that made a morning commuter very happy at the campus might spend all afternoon there. Where would you start looking if riders told us they couldn't count on the evening service?",
       "slideCue": {
         "preset": "harbor-cycle",
         "slide": 3
@@ -44,11 +44,11 @@
     },
     {
       "speaker": 2,
-      "text": "At the market first. From there they can check both ends of the corridor before the next ferry arrives."
+      "text": "I'd start with the time of the next boat and work backward. I'd want someone at the market counting available bikes and someone checking open docks at the landing. A full dock just before a departure is a much bigger deal than the same full dock half an hour earlier. The map tells me where to send the crew. To tell them what to watch for, I use the rider's three steps."
     },
     {
       "speaker": 2,
-      "text": "Follow one rider here. They scan at the dock, ride the harbor route, then dock near the office. Where would a full rack show up in our numbers?",
+      "text": "Read the pictures as a rider would. Scan the bike at the dock, ride the harbor route, then return it near the office. The last step looks uneventful in a diagram. Try it in your head with the rack full and a meeting starting in three minutes. Even if you find another dock eventually, you're going to remember the three minutes you spent looking. Would that frustration turn up in our trip total?",
       "slideCue": {
         "preset": "harbor-cycle",
         "slide": 4
@@ -56,11 +56,11 @@
     },
     {
       "speaker": 1,
-      "text": "It might disappear entirely. The next chart counts completed trips, so we should also ask about failed returns."
+      "text": "It could count as a perfectly successful trip. And somebody who sees an empty station and walks the whole way won't appear in completed trips at all. That's why the next chart matters, but also why I asked you to walk us through the return first. We can measure growth in completed rides quite precisely without knowing how many people gave up before a ride began."
     },
     {
       "speaker": 1,
-      "text": "We went from 160 completed trips in week one to 420 in week six. That earns another test. Can we tell which hours people needed us?",
+      "text": "Look at the left and right ends of this chart. We started at 160 completed trips in week one and finished at 420 in week six. The weeks between went to 215, 250, 310 and 365, so this wasn't one busy Friday lifting an otherwise flat pilot. By the last week we were handling more than two and a half times the opening volume. What would you need before putting another crew out every evening?",
       "slideCue": {
         "preset": "harbor-cycle",
         "slide": 5
@@ -68,11 +68,11 @@
     },
     {
       "speaker": 2,
-      "text": "Those weekly totals can't answer that. The interviews give us a reason to look closer."
+      "text": "I'd want the times attached to those counts. Four hundred and twenty trips across a week could mean a terrific morning service and a very quiet evening, or two peaks moving in opposite directions. Both patterns make that same last bar. A count by station and ferry arrival would let me schedule a person, rather than just say we need more help somewhere along the waterfront."
     },
     {
       "speaker": 2,
-      "text": "One commuter described the ferry leaving them ten minutes from work. The bike covered exactly the last mile we had in mind.",
+      "text": "Here's the rider's side of that chart. “The ferry drops me ten minutes from work. Now I ride the last mile.” What I hear is that the ferry was already doing most of the job. The value of the bike was in those last ten minutes. What I don't hear is anything about the way home. I'd like to ask that rider one more question while they're actually standing at the evening dock.",
       "slideCue": {
         "preset": "harbor-cycle",
         "slide": 6
@@ -80,11 +80,11 @@
     },
     {
       "speaker": 1,
-      "text": "I'd like to meet that same ferry after work and ask how people get home."
+      "text": "I'd ask when they decide whether to take the bike. If they decide before leaving the office, they may already be walking past us on nights they expect an empty rack. I'd like the crew to speak with a few of the people who walk by as well as the people returning bikes. Then we'll hear from the commuters our completed-trip count misses."
     },
     {
       "speaker": 1,
-      "text": "Week one was inspections and crew training. Weeks two through five were about moving bikes at peak hours. What should we carry forward from the week-six review?",
+      "text": "The pilot had three phases. In week one we inspected docks and trained the crew. During weeks two through five we moved bikes around the peaks. Week six was the chance to lay the trip counts beside the interviews. We can use that same rhythm in a shorter extension. I'd keep the inspection routine and change the observation sheet. What would you put at the top of it?",
       "slideCue": {
         "preset": "harbor-cycle",
         "slide": 7
@@ -92,11 +92,11 @@
     },
     {
       "speaker": 2,
-      "text": "Pair the counts with interviews again, but record the time of day on both."
+      "text": "Station, time, bikes available, docks free. Then a space for what the person actually tried to do. If someone wanted a bike for the landing but there wasn't one, I want those words next to the count. Give me the evening ferry timetable and I can place the checks either side of each arrival. That makes the extension something the crew can actually run."
     },
     {
       "speaker": 2,
-      "text": "Then let's extend for four weeks at the ferry and market stations to test evening demand. I can schedule the crew for the evening arrivals.",
+      "text": "Here's the decision for today. Extend Harbor Cycle for four weeks and use the evening shifts to test demand at the ferry and market stations. I'll cover the dock checks and the short interviews we just described. If we can get the same observations on a quiet evening and a busy one, we'll have something better than a single crowded photograph to bring back. Can we schedule those shifts?",
       "slideCue": {
         "preset": "harbor-cycle",
         "slide": 8
@@ -104,7 +104,7 @@
     },
     {
       "speaker": 1,
-      "text": "Approved. I'll bring evening trip counts and rider comments back together so we can decide whether the service belongs there."
+      "text": "Yes. Let's authorize the four weeks on that basis. I'll bring the completed trips by station and time, and you'll bring the availability checks and the comments from people who couldn't ride. At the review I want to be able to answer a very ordinary question from a commuter leaving work. If they head for the market station at that hour, how likely are they to make their ferry?"
     }
   ]
 }

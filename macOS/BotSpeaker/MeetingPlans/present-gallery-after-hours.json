@@ -12,7 +12,7 @@
   "turns": [
     {
       "speaker": 1,
-      "text": "At Linden Gallery we tried letting people come in after work. Before we add another opening, what did visitors do with the extra time?",
+      "text": "Welcome. I'm {{speaker_1}}, the curator at Linden Gallery. When I'm planning a hang, I usually picture a visitor who has a free afternoon. For this trial I had to picture somebody arriving straight from work, coat still on, with maybe forty minutes before a train. What would make those forty minutes worth the stop? We opened late four times to find out. Today I'd like a decision on a Thursday opening and on where we put a guide for its first hour.",
       "slideCue": {
         "preset": "gallery-after-hours",
         "slide": 1
@@ -20,11 +20,11 @@
     },
     {
       "speaker": 2,
-      "text": "One visitor went back to a print they'd already seen. I'd like to make room for more of that."
+      "text": "I'm {{speaker_2}}, and I lead visitor services. I spend opening time in the foyer, where people tend to ask practical questions before they ask about the art. Can I get round before you close? Where should I start? Can I come back to this room? I'll take you through what we can do at the desk so a visitor gets an answer to those questions and still has time to look."
     },
     {
       "speaker": 2,
-      "text": "Across four late openings we showed eighteen works in three rooms. Did visitors need someone to lead the whole route?",
+      "text": "Here's the size of the trial. Four late openings, three rooms and eighteen works on view. Someone arriving after work could reasonably see all three rooms. Seeing all eighteen works carefully would be quite a different evening. At the desk I'd like to give people permission to pick one thing to spend time with. What would you tell a visitor who asks which piece they're supposed to see first?",
       "slideCue": {
         "preset": "gallery-after-hours",
         "slide": 2
@@ -32,11 +32,11 @@
     },
     {
       "speaker": 1,
-      "text": "A short introduction seemed more useful. People wanted a starting point and permission to wander."
+      "text": "I'd ask what caught their eye on the way in. That's partly why I liked the scale of this trial. With three rooms I can suggest a route that starts with their answer. I can send them to one print and know they've still got time to follow its theme into another room. Let me show you where those choices fall on the floor plan."
     },
     {
       "speaker": 1,
-      "text": "On this route the foyer leads to the print room and then the sculpture hall. Where would you station a guide?",
+      "text": "Start in the foyer, move into the print room, then follow the route into the sculpture hall. In the print room you're often standing close enough to see the marks that make a line. In the sculpture hall you need space to move and see how a shape changes from the side. I'd like the guide to make that connection once, then let the visitor decide whether to cross the threshold. Where would you put that person?",
       "slideCue": {
         "preset": "gallery-after-hours",
         "slide": 3
@@ -44,11 +44,11 @@
     },
     {
       "speaker": 2,
-      "text": "In the print room. From the foyer I can point people there, and they'll meet a person when they have a question."
+      "text": "Inside the print room, far enough from the doorway that people can come in before they decide whether they want a conversation. From my place at the desk I can point out the room. I can't see which print somebody stops at. A guide in there can notice what they're looking at and start with a specific question. That's a much easier invitation to accept than a tour announced from the foyer."
     },
     {
       "speaker": 2,
-      "text": "The route card asks visitors to pick up a guide, follow a theme, then leave a response. Could the response prompt travel with them?",
+      "text": "Here's the journey we're suggesting. Pick up a guide, follow a theme, leave a response. I'd put the response prompt on the route card itself. Suppose somebody notices a repeated shape in a print and goes to look for it in the sculpture hall. If the card is in their hand, they can jot down where they saw it. We won't be asking them to remember the title while they're trying to catch a train.",
       "slideCue": {
         "preset": "gallery-after-hours",
         "slide": 4
@@ -56,11 +56,11 @@
     },
     {
       "speaker": 1,
-      "text": "Yes. Put it on the card so someone can jot down the title while the work is in front of them."
+      "text": "I'd make the prompt something you can answer in a few words. Which work did you go back to? It's an invitation to look again, and it gives us a title we can talk about afterward. The card should work even if somebody takes it home and never leaves us an answer. Their evening is the reason for the opening. Let's look at how many evenings people actually spent with us."
     },
     {
       "speaker": 1,
-      "text": "Evening visits rose from 65 to 85, then 110 and 140. That's more than twice the opening-night count. What does that mean for the desk?",
+      "text": "These are visits per opening, starting at 65, then 85, then 110, then 140 on the fourth night. The last opening brought in more than twice as many visitors as the first. That's a good reason to consider another evening. It doesn't tell me whether those 140 arrived in one rush or drifted in over several hours. From the foyer's point of view, what difference does that make?",
       "slideCue": {
         "preset": "gallery-after-hours",
         "slide": 5
@@ -68,11 +68,11 @@
     },
     {
       "speaker": 2,
-      "text": "Have route cards ready before the doors open. We can spend those first minutes welcoming people."
+      "text": "Quite a lot. If ten people come in together after a train arrives, the first person may get a welcome while the last gets handed a card over somebody's shoulder. The total at closing time looks the same either way. For Thursday I'd have the cards set out before we open and ask the guide to be in position in the print room when the doors swing open."
     },
     {
       "speaker": 2,
-      "text": "Here's the comment I mentioned. After work, someone finally had time to look twice at the same print.",
+      "text": "I'd like to read the comment on this slide. “After work I finally had time to look twice at the same print.” There's a small but important word there for the front desk. Twice. This person got something out of turning back. If our route card looks too much like a set of instructions, they might feel they've finished a room and ought to keep going. How would you handle that in the exhibition?",
       "slideCue": {
         "preset": "gallery-after-hours",
         "slide": 6
@@ -80,11 +80,11 @@
     },
     {
       "speaker": 1,
-      "text": "Then let's avoid making the route feel one-way. I'll ask the guides to invite people back into the print room."
+      "text": "I'd tell the guide to try this in the print room. Invite a visitor to choose one detail, look for something like it in the sculpture hall, then come back to the print if they want to compare. A second look can change what you thought you saw the first time. We can give people that opportunity with a sentence. We don't need to move the art or add another label."
     },
     {
       "speaker": 1,
-      "text": "The desk places cards at five. Curators check labels and lighting at five thirty. Guides welcome visitors at six. Who covers the print room when the doors open?",
+      "text": "Here's the opening checklist. At five the front desk puts out the route cards. At five thirty the curators check labels and lighting. I'd like to do that check at the distance a visitor actually stands from a print, because glare can hide a whole section of fine lines. At six the guides welcome the evening visitors. Who should I hand the room to once the lighting check is done?",
       "slideCue": {
         "preset": "gallery-after-hours",
         "slide": 7
@@ -92,11 +92,11 @@
     },
     {
       "speaker": 2,
-      "text": "I'll assign a guide there for the first hour and keep the front desk staffed separately."
+      "text": "Hand it to the guide assigned to the print room for the first hour. I'll keep a separate person at the front desk so a question about closing time doesn't pull the guide away mid-conversation. If you find a label that's hard to read, tell both of us. That way the guide can help in the room and the desk can answer somebody who comes back asking for the title."
     },
     {
       "speaker": 2,
-      "text": "With that coverage I can support a Thursday opening. Shall I put it on the rota?",
+      "text": "With that staffing, I can put a Thursday opening on the rota. We'll have cards at five, a room check at five thirty and a guide in place at six. I'd like to bring you two things afterward. One is the door count for the evening. The other is a short note from the first-hour guide about where people stopped, what they asked and whether anyone came back for that second look.",
       "slideCue": {
         "preset": "gallery-after-hours",
         "slide": 8
@@ -104,7 +104,7 @@
     },
     {
       "speaker": 1,
-      "text": "Yes. Add Thursday, and bring back the first hour's questions along with the visitor count."
+      "text": "Yes, let's add Thursday and staff the print room for the first hour. I'll take the label and lighting checks, and you'll confirm the desk and guide cover. When we review it, let's put the guide's note beside the count before we make a decision about another night. I'd like us to remember the person who spent half an hour with a single print just as clearly as we remember a full foyer."
     }
   ]
 }

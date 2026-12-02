@@ -12,7 +12,7 @@
   "turns": [
     {
       "speaker": 1,
-      "text": "We're deciding whether to book Pine Ridge again. If a first-time observer came back for one more weekend, what would you want them to see?",
+      "text": "Good evening. I'm {{speaker_1}}, the site lead at Pine Ridge. During an observing weekend I spend a surprising amount of time looking at the ground. I check the path from the gate to the scopes, where a case can sit without tripping anyone, and which lights shine into the observing area. Today I'd like us to decide whether to reserve the ridge again. To make that decision, let's follow one new observer from arrival to their first entry in the sky log.",
       "slideCue": {
         "preset": "night-sky",
         "slide": 1
@@ -20,11 +20,11 @@
     },
     {
       "speaker": 2,
-      "text": "I'd like them to find the Summer Triangle for themselves, then show it to a partner."
+      "text": "I'm {{speaker_2}}, one of the volunteer guides. My favorite part of the evening is when somebody steps away from an eyepiece, looks up, and finds the same patch of sky on their own. You can point a telescope for a guest in a few seconds. Teaching them to find their way back takes a little longer. I want to show you where we'd make room for that in a second weekend."
     },
     {
       "speaker": 2,
-      "text": "We had twelve observers, four telescopes and two nights. That's three people per scope. How do we keep the third person involved?",
+      "text": "The observing window on this slide is two nights. We had twelve observers and four telescopes, which works out to three people at each instrument if we spread everyone evenly. Imagine being the third person in that group, waiting in the dark for a turn. I'd give that person the field log and ask them to mark the direction we're facing. When the group rotates, they've already got a question to take to the eyepiece.",
       "slideCue": {
         "preset": "night-sky",
         "slide": 2
@@ -32,11 +32,11 @@
     },
     {
       "speaker": 1,
-      "text": "Give them the sky log. Rotate who aims, who looks, and who records the field."
+      "text": "That also gives me a better way to arrange the site. Each scope needs room for the person looking, the person writing and the person coming back from the path. If everybody crowds up against the mount, a small bump can cost the whole group its target. Let's start everyone with something they can see from a step back. The three names on the star field are our first shared reference."
     },
     {
       "speaker": 1,
-      "text": "Use Vega as your first landmark. Now pick out Deneb and Altair. Can you trace the triangle without looking through the telescope?",
+      "text": "Find Vega on the chart, then let your eye travel to Deneb and across to Altair. Together those three stars mark the Summer Triangle. The distances on this drawing are a guide to the pattern you want to recognize. Before a volunteer aims anything, I'd ask each person to look up, find those three points and trace the shape in the air. How do you help someone who's found two and lost the third?",
       "slideCue": {
         "preset": "night-sky",
         "slide": 3
@@ -44,11 +44,11 @@
     },
     {
       "speaker": 2,
-      "text": "Yes, and that gives everyone a common starting point before the eyepieces come out."
+      "text": "I stand beside them so we're looking in the same direction. I ask which two they feel sure of and have them show me the line between those. Now we've got one useful line instead of a whole sky full of possibilities. Once they've found the third star, I ask them to turn away for a moment and find it again. That's the moment to give them the pencil."
     },
     {
       "speaker": 2,
-      "text": "Our log starts with aligning the mount, then recording the sky and comparing sketches. Why save the comparison for last?",
+      "text": "There are three entries on the log slide. First align the mount. Then record what you can see. Only after that do we compare sketches. A sketch can be three dots and a time. If the observer draws the two closer stars first, or leaves one out altogether, that tells their partner where to start the conversation. It also gives them a record they can return to on the second night.",
       "slideCue": {
         "preset": "night-sky",
         "slide": 4
@@ -56,11 +56,11 @@
     },
     {
       "speaker": 1,
-      "text": "If you see my sketch first, it's easy to draw what I expected to see. Independent sketches tell us more."
+      "text": "I like the time on the page because it gives us a way to talk about conditions. Two sketches that disagree might have been made an hour apart with a band of cloud between them. Before anyone rubs out their drawing, let's look at when the observation was made. That brings us to the chart of clear hours. It describes how much useful time we had after sunset, which is what we're actually booking the ridge for."
     },
     {
       "speaker": 1,
-      "text": "Thursday gave us two usable hours after sunset. By Sunday the chart reaches six. Would you promise a group six hours next time?",
+      "text": "Read the bars from Thursday to Sunday. Two usable hours, then three, then five, then six. If you came only on Sunday, you'd be tempted to plan a six-hour session next time. Try running that plan in Thursday's two-hour window. You'd spend most of the clear stretch setting up and explaining where things are. Which activity would you protect if we had to fit the session into the shortest bar?",
       "slideCue": {
         "preset": "night-sky",
         "slide": 5
@@ -68,11 +68,11 @@
     },
     {
       "speaker": 2,
-      "text": "No. Saturday gave us five, but the spread across these four evenings is exactly why I want a weather option."
+      "text": "I'd protect the paired log. We can align the mounts in advance, teach the triangle with a chart while we wait, and use a short clear spell for a real observation. One dated sketch that a beginner can explain is worth the booking to me. Asking people to wait outdoors for hours with nothing to do is a much harder invitation to make twice."
     },
     {
       "speaker": 2,
-      "text": "A volunteer wrote that the triangle came into view when we dimmed the path lights. That's a setup change we can repeat.",
+      "text": "One of the volunteers wrote, “Once we dimmed the path lights, the summer triangle came into view.” That's a field note I can act on. We can't order another hour of clear sky, but we do decide where the light falls when somebody walks to a telescope. I'd like the volunteers to try the route at dusk and stand at the eyepiece end while someone else walks it.",
       "slideCue": {
         "preset": "night-sky",
         "slide": 6
@@ -80,11 +80,11 @@
     },
     {
       "speaker": 1,
-      "text": "I'll mark the walking route in red before dusk so people can find the scopes comfortably."
+      "text": "I'll take the other end of that walk. I want the edges of the path easy to follow, especially for someone carrying a notebook and looking up at the same time. We'll set out the red markers, check the approach from the gate, then have a guide tell me if any light is still shining toward the observers. We can do all of that before the first group gathers."
     },
     {
       "speaker": 1,
-      "text": "I'll mark it at seven thirty. Guides align the four telescopes at eight fifteen, and observers start paired logs at nine. Does that leave enough setup time?",
+      "text": "Here are the handoffs for the next session. At seven thirty I'll mark the red-light path. At eight fifteen the guides will align all four telescopes. At nine the observers start their paired sky logs. If you arrive at eight fifteen, what do you need from me to be ready for that nine o'clock start? I'd rather settle that now than trade messages on the ridge in the dark.",
       "slideCue": {
         "preset": "night-sky",
         "slide": 7
@@ -92,11 +92,11 @@
     },
     {
       "speaker": 2,
-      "text": "Yes, if the guides arrive before the observers. I'll send them separate arrival times."
+      "text": "Meet me at the gate and show me the marked route once. I'll take the guides along it with the charts, assign one person to each mount and check the view from each position. We'll have pencils and logs out before guests walk up. When people arrive, the welcome can be as simple as a name, a partner and a star to find together."
     },
     {
       "speaker": 2,
-      "text": "Let's reserve the ridge for two nights and keep one evening open for cloud cover. I'll tell volunteers which evening to hold.",
+      "text": "My booking request is for two nights at Pine Ridge, with one evening kept open in case cloud cover changes our plan. I'll tell volunteers which evening they're committing to and which one to hold. I'd also put the weather decision in one message. Nobody should be halfway up the hill wondering whether they're the only person who saw a patch of blue at home.",
       "slideCue": {
         "preset": "night-sky",
         "slide": 8
@@ -104,7 +104,7 @@
     },
     {
       "speaker": 1,
-      "text": "I'll handle the reservation and make the weather call before anyone drives up."
+      "text": "Agreed. I'll reserve the ridge, check conditions and send that call before anyone sets off. You'll take the guide rota and the paired logs. When we meet after the weekend, bring a first sketch and a second one if the observers are happy to share them. I'd like the next booking decision to start with what someone learned to find, alongside the hours the sky happened to give us."
     }
   ]
 }

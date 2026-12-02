@@ -12,7 +12,7 @@
   "turns": [
     {
       "speaker": 1,
-      "text": "We need a seasonal house blend that tastes good at the counter and ten minutes later at a desk. What did the blind panel tell us?",
+      "text": "Good morning. If we haven't met on a delivery day, I'm {{speaker_1}}, the head roaster at Juniper. I brought three trial blends for our next seasonal coffee. The decision I'd like us to make today is which one gets a month on the guest menu. I have a favorite, as anyone who's spent five minutes in the roastery could probably tell you. That's why I handed the tasting over to {{speaker_2}} before anyone saw the roast sheets.",
       "slideCue": {
         "preset": "juniper-coffee",
         "slide": 1
@@ -20,11 +20,11 @@
     },
     {
       "speaker": 2,
-      "text": "One sample kept getting mentioned after the cups cooled. Let's look at how we tasted before we name it."
+      "text": "Thanks. I'm {{speaker_2}}. I lead the café team, and most mornings you'll find me at the end of the bar handing people their drinks. I had one customer in mind for this tasting. She picks up a black coffee, walks it back to her desk, and usually gets a phone call before she takes a sip. Whatever we choose has to taste good to her, too. Let me show you how we gave the three blends a fair hearing."
     },
     {
       "speaker": 2,
-      "text": "Twenty-four tasters tried three blends over two blind rounds. Why hide the labels from the bar team too?",
+      "text": "The three numbers here describe the panel. Twenty-four people tasted three trial blends over two blind rounds. We kept the letters on the cups and the names off the table. On the first pass, everyone had a chance to get acquainted with the coffees. Coming back for a second pass gave people a chance to change their minds. If you've ever loved the smell of one cup and ended up finishing the one beside it, you'll understand why we wanted that second look.",
       "slideCue": {
         "preset": "juniper-coffee",
         "slide": 2
@@ -32,11 +32,11 @@
     },
     {
       "speaker": 1,
-      "text": "They know which roast I favor. I'd rather hear what they taste before they try to guess what I want."
+      "text": "Keeping those identities hidden was particularly important for the people who work with me. If I tell a barista how many batches it took me to get a roast right, it's awfully hard for them to hand me a score sheet that says it tastes a little flat. A letter on a cup makes that conversation easier. It also leaves us with tasting notes we can actually use. Let's look at the three flavor words on the screen."
     },
     {
       "speaker": 1,
-      "text": "Cocoa, citrus, caramel. When you say caramel, are you talking about the first sip or the finish?",
+      "text": "Cocoa, citrus, and caramel. If you have a cup in front of you, take a sip and pay attention to when each of those words makes sense. I use cocoa for that rounded impression in the middle of a sip. Citrus is easier to catch right at the front. Caramel is a word I might write down a few seconds after I've swallowed. When someone on your team says a cup tastes sweet, which part of the sip do they usually mean?",
       "slideCue": {
         "preset": "juniper-coffee",
         "slide": 3
@@ -44,11 +44,11 @@
     },
     {
       "speaker": 2,
-      "text": "The finish. Citrus caught my attention up front, but the sweetness was what made me reach for the cup again."
+      "text": "I have to ask them! For me it was the finish. The citrus was the first thing I noticed, but that little bit of sweetness afterward was what made me pick the cup up again. That's also a description I can use across the counter. If a guest asks whether this coffee is bright, I can say, “Yes, take a sip, then give it a second.” Here's how we made sure the preparation gave us a fair comparison."
     },
     {
       "speaker": 2,
-      "text": "We ground each sample, steeped the cups side by side, and scored them blind. Can we repeat that on the next roast?",
+      "text": "Follow the cups from left to right on this slide. We ground each sample, steeped the three side by side, then scored them while their identities were still hidden. The side-by-side part matters on a busy bar. If I make yours first and mine several minutes later, you might be tasting a warm cup while I'm still waiting for mine to cool. Keeping them together let us go back and taste each one at roughly the same point.",
       "slideCue": {
         "preset": "juniper-coffee",
         "slide": 4
@@ -56,11 +56,11 @@
     },
     {
       "speaker": 1,
-      "text": "Yes. I'll keep the same grind and steep time so a change in preparation doesn't masquerade as a change in flavor."
+      "text": "I'll use that same grind and steep time when I check the production roast. One thing to keep in mind as we look at the votes is that these were cupping samples. We still owe the bar team a proper espresso dial-in. I want to taste the same sweetness there before we put a description on the menu. With that in mind, here's where the first-choice votes landed."
     },
     {
       "speaker": 1,
-      "text": "Blend C took fourteen first-choice votes out of twenty-four. A and B split the remaining ten. Would you put C on the menu on that evidence?",
+      "text": "Take a look at the bar for C. Fourteen of the twenty-four tasters put it first. Even if you put the votes for A and B together, they add up to ten. That's enough of a preference for me to set aside roaster time for C. It also means ten people walked out preferring something else. Before we commit the café to a run, what else would you want to know about the people who picked it?",
       "slideCue": {
         "preset": "juniper-coffee",
         "slide": 5
@@ -68,11 +68,11 @@
     },
     {
       "speaker": 2,
-      "text": "For a trial, yes. I also want to know why people chose it, especially the customers who drink it black."
+      "text": "I'd like to know what they'd order a second time. Putting a mark beside a cup is one decision. Spending your coffee money on it the next morning is another. For a month on the guest menu, fourteen first choices makes me comfortable. To help the team describe C on Friday, though, I'd reach for the written comments. There's one on the next slide I'd like to read aloud."
     },
     {
       "speaker": 2,
-      "text": "One tasting note says C stayed sweet as it cooled and the taster would drink it without milk. That's the desk test we started with.",
+      "text": "“Blend C stayed sweet as it cooled. I would drink it without milk.” I picked that comment because the taster tells us when they noticed the sweetness and what they'd do with the cup. Think back to our customer taking a call at her desk. She'll never taste the exact first sip we tasted at the table. She might well taste the cup this person is describing. Can we check for that on the bar?",
       "slideCue": {
         "preset": "juniper-coffee",
         "slide": 6
@@ -80,11 +80,11 @@
     },
     {
       "speaker": 1,
-      "text": "Let's ask the bar team to taste a cooled shot when they dial it in, as well as a fresh one."
+      "text": "Yes. On dial-in day, let's set a shot aside while we taste a fresh one. Come back to the first shot together and write down what we taste before either of us reads the panel note aloud. If the sweetness has gone missing, I want to hear that while we still have time to pull another shot. That brings us to the three handoffs on the roast schedule."
     },
     {
       "speaker": 1,
-      "text": "I'll confirm blend ratios Monday. Your team dials in espresso Wednesday, and the guest menu starts Friday. What do you need from me?",
+      "text": "Monday is mine. I'll confirm the blend ratios, label the batch, and put aside a reference sample for you. Wednesday belongs to the bar team. That's when we'll compare the espresso with the cup the panel chose and settle on a starting recipe. Friday is the guest menu launch. The handoff I'm most interested in is Wednesday afternoon. What would make it easy for the person opening on Friday to reproduce your shot?",
       "slideCue": {
         "preset": "juniper-coffee",
         "slide": 7
@@ -92,11 +92,11 @@
     },
     {
       "speaker": 2,
-      "text": "A reference sample from Monday so we can check Wednesday's shots against the cup the panel chose."
+      "text": "Leave me the reference sample in the dial-in drawer, with the batch on the label. I'll have the Wednesday team write down the recipe and one sentence about how the shot tasted when it was right. Friday's opener can pull it, taste it, and decide whether it needs another adjustment before the first guest arrives. I'll take care of the menu card once we've tasted that shot. Here's the decision I'm asking us to record."
     },
     {
       "speaker": 2,
-      "text": "Let's launch Blend C for one month. I'll collect café feedback for a first-week review. Can you join us for that tasting?",
+      "text": "Let's launch Blend C for one month and review café feedback after the first week. I'll ask each shift to bring back a guest's own words when they can. I'd especially like to hear from someone who ordered it again, or someone who tried it and went back to their usual coffee. Those are conversations the panel couldn't give us. Can you bring the original sample to that first-week review?",
       "slideCue": {
         "preset": "juniper-coffee",
         "slide": 8
@@ -104,7 +104,7 @@
     },
     {
       "speaker": 1,
-      "text": "Yes. I'll bring the reference sample and roast notes, and we can decide together whether to adjust the next batch."
+      "text": "I can. I'll bring Monday's reference sample and the roast notes, and we'll taste them alongside what the café is serving that day. That should help us decide whether to adjust the next batch or keep it steady for the rest of the month. So we're agreed on Blend C. My first job is Monday's roast, yours is Wednesday's dial-in, and on Friday we get to hand this coffee to the person we made it for. Thanks, everyone."
     }
   ]
 }
