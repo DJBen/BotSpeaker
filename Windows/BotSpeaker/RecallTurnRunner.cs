@@ -2,7 +2,21 @@ using System.Text.Json.Nodes;
 
 namespace BotSpeaker;
 
-public sealed record RecallMeetingTurn(string BotId, string Voice, string Text);
+public sealed record MeetingSlide(string Preset, int Slide)
+{
+    public static MeetingSlide? Read(JsonNode? node)
+    {
+        if (node == null) return null;
+        var preset = node["preset"]?.GetValue<string>();
+        var number = node["slide"]?.GetValue<int>();
+        var deck = RecallController.SlideDecks.FirstOrDefault(deck => deck.Id == preset);
+        if (deck == null || number == null || number < 1 || number > deck.Titles.Length)
+            throw new AppException("Choose a valid slide from a bundled preset.");
+        return new(deck.Id, number.Value);
+    }
+}
+
+public sealed record RecallMeetingTurn(string BotId, string Voice, string Text, MeetingSlide? SlideCue = null);
 
 public interface IRecallMeetingSpeech : IDisposable
 {
@@ -16,6 +30,9 @@ public static class RecallTurnRunner
         Func<string, JsonObject, Task<JsonObject>> request, Action<int> progress, CancellationToken token,
         Func<bool>? skipRequested = null, Action<int>? preparing = null)
     {
+        var presenter = turns.FirstOrDefault(turn => turn.BotId != "local")?.BotId;
+        if (presenter == null && turns.Any(turn => turn.SlideCue != null))
+            throw new AppException("Slide cues require a Recall speaker bot to present.");
         var ids = new List<string>();
         var completed = new HashSet<string>();
         try
@@ -35,7 +52,11 @@ public static class RecallTurnRunner
             {
                 token.ThrowIfCancellationRequested();
                 progress(index);
-                await request("dispatch", new() { ["id"] = ids[index] });
+                if (turns[index].SlideCue is { } cue) {
+                    await request("screenshare-start", new() { ["botId"] = presenter, ["preset"] = cue.Preset, ["slide"] = cue.Slide });
+                    token.ThrowIfCancellationRequested();
+                }
+                if (skipRequested?.Invoke() != true) await request("dispatch", new() { ["id"] = ids[index] });
                 await WaitFor(ids[index], "finished_dispatching", allowSkip: true);
                 completed.Add(ids[index]);
             }

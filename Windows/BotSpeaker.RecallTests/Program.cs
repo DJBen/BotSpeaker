@@ -20,6 +20,7 @@ internal static class Program
     static async Task Until(Func<bool> predicate) { for (int i = 0; i < 150 && !predicate(); i++) await Task.Delay(50); if (!predicate()) throw new Exception("Timed out"); }
     static async Task Run()
     {
+        await PresentationCoverage.Run();
         await RecallCoverage.Run();
         var bulkHttp = new FakeHttp { Bots = new JsonArray() };
         var bulkController = new RecallController(new AppModel(), new HttpClient(bulkHttp));

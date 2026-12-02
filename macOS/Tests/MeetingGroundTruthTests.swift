@@ -42,6 +42,14 @@ struct ElevenLabsVoice { static func shortName(from name: String) -> String { na
             precondition(turns.allSatisfy { $0.text.split(separator: " ").count <= 25 })
             for index in turns.indices { precondition(index.isMultiple(of: 2) == (turns[index].speakerIndex == 0)) }
         }
+        precondition(SlideDeck.all.count == 4)
+        for deck in SlideDeck.all {
+            let url = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent("present-" + deck.id + ".json")
+            let plan = try JSONDecoder().decode(OrchestratedPlanFile.self, from: Data(contentsOf: url))
+            let template = try plan.template(id: deck.id)
+            let cues = try OrchestratedPlanFile(template: template).turns.compactMap(\.slideCue)
+            precondition(cues == deck.titles.indices.map { MeetingSlide(preset: deck.id, slide: $0 + 1) })
+        }
         let baseline = try OrchestratedMeetingTemplate.quickFivePerson.parsedTurns().reduce(0) { $0 + $1.text.split(whereSeparator: \.isWhitespace).count }
         for name in ["release-deep-dive", "incident-workshop", "customer-research"] {
             let url = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent(name + ".json")

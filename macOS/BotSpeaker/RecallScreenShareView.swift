@@ -103,7 +103,7 @@ struct RecallScreenShareView: View {
         }
     }
 
-    private func slideButton(_ number: Int, deck: RecallController.SlideDeck) -> some View {
+    private func slideButton(_ number: Int, deck: SlideDeck) -> some View {
         let title = deck.titles[number - 1]
         let selected = customImage == nil && number == slide
         return Button {

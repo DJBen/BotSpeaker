@@ -45,7 +45,7 @@ public sealed class RecallRunManager(Func<string, JsonObject, Task<JsonObject>> 
                 var voice = item?["voice"]?.GetValue<string>()?.Trim();
                 var text = item?["text"]?.GetValue<string>()?.Trim();
                 if (string.IsNullOrEmpty(voice) || string.IsNullOrEmpty(text)) throw new AppException("Every turn needs voice and text.");
-                return new RecallMeetingTurn(target == "local" ? target : Guid.Parse(target!).ToString(), voice, text);
+                return new RecallMeetingTurn(target == "local" ? target : Guid.Parse(target!).ToString(), voice, text, MeetingSlide.Read(item?["slideCue"]));
             }).ToArray();
             var created = new Run(turns);
             runs.Add(created.Id, created);

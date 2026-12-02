@@ -8,6 +8,7 @@ struct OrchestratedMeetingTemplate: Identifiable, Hashable, Codable {
     let defaultVoiceGenders: [String]
     let text: String
 
+    var slideCues: [Int: MeetingSlide]?
     var overlapTurnIndices: [Int] = []
 
     /// Stable fictional casts, independent of voice catalog names. Imported plans
@@ -144,7 +145,8 @@ struct OrchestratedMeetingTemplate: Identifiable, Hashable, Codable {
     static let all = [quickFivePerson, quickFourPerson, launchReadiness, apiIncidentReview, performanceReviewOneOnOne] + bundledPlans
 
     private static let bundledPlans: [OrchestratedMeetingTemplate] = {
-        ["release-deep-dive", "incident-workshop", "customer-research"].compactMap { name in
+        ["release-deep-dive", "incident-workshop", "customer-research",
+         "present-harbor-cycle", "present-night-sky", "present-gallery-after-hours", "present-juniper-coffee"].compactMap { name in
             guard let url = Bundle.main.url(forResource: name, withExtension: "json"),
                   let data = try? Data(contentsOf: url),
                   let plan = try? JSONDecoder().decode(OrchestratedPlanFile.self, from: data) else { return nil }

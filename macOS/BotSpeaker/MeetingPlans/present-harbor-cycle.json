@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "title": "Harbor Cycle pilot review",
+  "speakers": [
+    {
+      "role": "Transit planner"
+    },
+    {
+      "role": "Station lead"
+    }
+  ],
+  "turns": [
+    {
+      "speaker": 1,
+      "text": "Before we decide whether to keep bikes on the harbor, picture someone stepping off the ferry with ten minutes to get to work. Did our six-week pilot actually help that rider?",
+      "slideCue": {
+        "preset": "harbor-cycle",
+        "slide": 1
+      }
+    },
+    {
+      "speaker": 2,
+      "text": "The best place to start is what we put on the street."
+    },
+    {
+      "speaker": 2,
+      "text": "We had forty-eight bikes spread across three commuter stations. That let us test one connection between transit and work. Which part of that connection worries you?",
+      "slideCue": {
+        "preset": "harbor-cycle",
+        "slide": 2
+      }
+    },
+    {
+      "speaker": 1,
+      "text": "The return trip. A bike at the ferry in the morning is only half a commute."
+    },
+    {
+      "speaker": 1,
+      "text": "Here are the ferry landing, market square, and tech campus. If bikes collect at the campus, where would you put the crew?",
+      "slideCue": {
+        "preset": "harbor-cycle",
+        "slide": 3
+      }
+    },
+    {
+      "speaker": 2,
+      "text": "At the market first. From there they can check both ends of the corridor before the next ferry arrives."
+    },
+    {
+      "speaker": 2,
+      "text": "Follow one rider here. They scan at the dock, ride the harbor route, then dock near the office. Where would a full rack show up in our numbers?",
+      "slideCue": {
+        "preset": "harbor-cycle",
+        "slide": 4
+      }
+    },
+    {
+      "speaker": 1,
+      "text": "It might disappear entirely. The next chart counts completed trips, so we should also ask about failed returns."
+    },
+    {
+      "speaker": 1,
+      "text": "We went from 160 completed trips in week one to 420 in week six. That earns another test. Can we tell which hours people needed us?",
+      "slideCue": {
+        "preset": "harbor-cycle",
+        "slide": 5
+      }
+    },
+    {
+      "speaker": 2,
+      "text": "Those weekly totals can't answer that. The interviews give us a reason to look closer."
+    },
+    {
+      "speaker": 2,
+      "text": "One commuter described the ferry leaving them ten minutes from work. The bike covered exactly the last mile we had in mind.",
+      "slideCue": {
+        "preset": "harbor-cycle",
+        "slide": 6
+      }
+    },
+    {
+      "speaker": 1,
+      "text": "I'd like to meet that same ferry after work and ask how people get home."
+    },
+    {
+      "speaker": 1,
+      "text": "Week one was inspections and crew training. Weeks two through five were about moving bikes at peak hours. What should we carry forward from the week-six review?",
+      "slideCue": {
+        "preset": "harbor-cycle",
+        "slide": 7
+      }
+    },
+    {
+      "speaker": 2,
+      "text": "Pair the counts with interviews again, but record the time of day on both."
+    },
+    {
+      "speaker": 2,
+      "text": "Then let's extend for four weeks at the ferry and market stations to test evening demand. I can schedule the crew for the evening arrivals.",
+      "slideCue": {
+        "preset": "harbor-cycle",
+        "slide": 8
+      }
+    },
+    {
+      "speaker": 1,
+      "text": "Approved. I'll bring evening trip counts and rider comments back together so we can decide whether the service belongs there."
+    }
+  ]
+}

@@ -17,6 +17,7 @@ final class RecallMeetingPlan {
         var speaker: Int
         var text: String
         var overlapWithPrevious = false
+        var slideCue: MeetingSlide?
         var status = "Upcoming"
         var history: [String] = []
     }
@@ -60,7 +61,7 @@ final class RecallMeetingPlan {
         if let name = preferences.legacyHostName, !speakers.isEmpty { speakers[0].name = name }
         restoringPreferences = false
         persistHostPreferences()
-        turns = parsed.enumerated().map { Turn(speaker: $0.element.speakerIndex, text: $0.element.text, overlapWithPrevious: source.selectedTemplate.overlapTurnIndices.contains($0.offset)) }
+        turns = parsed.enumerated().map { Turn(speaker: $0.element.speakerIndex, text: $0.element.text, overlapWithPrevious: source.selectedTemplate.overlapTurnIndices.contains($0.offset), slideCue: source.selectedTemplate.slideCues?[$0.offset]) }
     }
     private func persistHostPreferences() {
         guard !restoringPreferences, !templateID.isEmpty else { return }
@@ -138,6 +139,11 @@ final class RecallMeetingPlan {
             throw AppError("DirectMic supports one local speaker at a time. For overlapping local speakers, select a virtual output such as BlackHole in Settings, or remove the overlap between their turns.")
         }
         try await refresh(model)
+        if turns.contains(where: { $0.slideCue != nil }) {
+            guard let presenter = turns.first(where: { !isLocal($0.speaker) }), speakers[presenter.speaker].status == "in_call_recording" else {
+                throw AppError("Slide cues require a Recall speaker bot in the call to present.")
+            }
+        }
         guard Set(turns[start...].map(\.speaker)).allSatisfy({ isLocal($0) || speakers[$0].status == "in_call_recording" }) else { throw AppError("Wait until every speaker bot is in_call_recording. Admit bots from the lobby if needed.") }
         for index in start..<turns.count { turns[index].status = "Upcoming" }
         running = true
@@ -152,7 +158,7 @@ final class RecallMeetingPlan {
                 preparing = true
                 let preparedTurns = turns.map { turn in
                     let speaker = speakers[turn.speaker]
-                    return RecallMeetingTurn(botID: isLocal(turn.speaker) ? "local:\(turn.speaker)" : speaker.bot, voice: speaker.voice, text: resolved(turn.text), overlapWithPrevious: turn.overlapWithPrevious)
+                    return RecallMeetingTurn(botID: isLocal(turn.speaker) ? "local:\(turn.speaker)" : speaker.bot, voice: speaker.voice, text: resolved(turn.text), overlapWithPrevious: turn.overlapWithPrevious, slideCue: turn.slideCue)
                 }
                 try await RecallTurnRunner.run(preparedTurns, startingAt: start, request: { action, body in
                     try await RecallMeetingRequestRouter.handle(action, body, usesRecall: !allSpeakersLocal,
@@ -371,6 +377,16 @@ struct RecallMeetingView: View {
                             Button("↑") { plan.turns.swapAt(index, index-1) }.disabled(index == 0)
                             Button("↓") { plan.turns.swapAt(index, index+1) }.disabled(index == plan.turns.count-1)
                             Button("Remove turn") { plan.turns.remove(at: index) }
+                        }
+                        Picker("Present slide", selection: $plan.turns[index].slideCue) {
+                            Text("Keep current slide").tag(nil as MeetingSlide?)
+                            ForEach(SlideDeck.all) { deck in
+                                Section(deck.name) {
+                                    ForEach(deck.titles.indices, id: \.self) { i in
+                                        Text("\(i + 1). \(deck.titles[i])").tag(Optional(MeetingSlide(preset: deck.id, slide: i + 1)))
+                                    }
+                                }
+                            }
                         }
                         Toggle("Start together with previous turn (different speaker)", isOn: $plan.turns[index].overlapWithPrevious)
                         TextEditor(text: Binding(get: { plan.resolved(plan.turns[index].text) }, set: { plan.turns[index].text = $0 })).frame(minHeight: 90)

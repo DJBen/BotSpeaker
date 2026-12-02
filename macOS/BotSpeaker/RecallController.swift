@@ -4,20 +4,7 @@ import AVFoundation
 
 @MainActor @Observable
 final class RecallController {
-    struct SlideDeck: Decodable, Identifiable {
-        let id: String
-        let name: String
-        let prefix: String
-        let titles: [String]
-        func resource(_ slide: Int) -> String { "\(prefix)-\(slide)" }
-    }
-
-    static let slideDecks: [SlideDeck] = {
-        guard let url = Bundle.main.url(forResource: "recall-slide-decks", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let decks = try? JSONDecoder().decode([SlideDeck].self, from: data) else { return [] }
-        return decks
-    }()
+    static let slideDecks = SlideDeck.all
     static let regions = ["us-east-1", "us-west-2", "eu-central-1", "ap-northeast-1"]
     /// Statuses of bots that are no longer in their call and reject leave_call.
     static let departedStatuses: Set<String> = ["call_ended", "done", "fatal", "analysis_done", "analysis_failed", "media_expired", "recording_done"]

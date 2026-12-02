@@ -11,7 +11,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\BotSpeaker.ico</ApplicationIcon>
-    <Version>0.8.3</Version>
+    <Version>0.9.0</Version>
     <StartupObject>BotSpeaker.App</StartupObject>
   </PropertyGroup>
 
@@ -48,4 +48,5 @@
   <ItemGroup><EmbeddedResource Include="recall-test-screen.jpg" LogicalName="BotSpeaker.recall-test-screen.jpg" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../macOS/BotSpeaker/recall-slide-decks.json" LogicalName="BotSpeaker.recall-slide-decks.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../macOS/BotSpeaker/recall-slide-*.jpg" LogicalName="BotSpeaker.%(Filename)%(Extension)" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../macOS/BotSpeaker/MeetingPlans/present-*.json" LogicalName="BotSpeaker.%(Filename)%(Extension)" /></ItemGroup>
 </Project>

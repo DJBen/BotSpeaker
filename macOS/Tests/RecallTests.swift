@@ -302,14 +302,17 @@ final class MockHTTP: URLProtocol, @unchecked Sendable {
         var states: [String: String] = [:]
         try await RecallTurnRunner.run([
             RecallMeetingTurn(botID: MockHTTP.bot, voice: "v", text: "1"),
-            RecallMeetingTurn(botID: MockHTTP.other, voice: "v", text: "2")
+            RecallMeetingTurn(botID: MockHTTP.other, voice: "v", text: "2", slideCue: MeetingSlide(preset: "night-sky", slide: 3))
         ], request: { action, body in
             calls.append(action)
+            if action == "screenshare-start" {
+                precondition(body["botId"] as? String == MockHTTP.bot && body["preset"] as? String == "night-sky" && body["slide"] as? Int == 3)
+            }
             if action == "prepare" { let id = String(states.count); states[id] = "prepared"; return ["job": ["id": id]] }
             if action == "dispatch" { states[body["id"] as! String] = "finished_dispatching" }
             return ["jobs": states.map { ["id": $0.key, "status": $0.value] }]
         }, progress: { _ in })
-        precondition(calls.filter { $0 != "status" } == ["prepare", "prepare", "dispatch", "dispatch"])
+        precondition(calls.filter { $0 != "status" } == ["prepare", "prepare", "dispatch", "screenshare-start", "dispatch"])
         print("PASS: all turns prepare before any dispatch")
 
         let restartTurns = [
@@ -340,12 +343,14 @@ final class MockHTTP: URLProtocol, @unchecked Sendable {
             } catch {}
         }
         let manager = RecallRunManager()
+        var restoredSlides: [Int] = []
         let managerRequest: RecallRequest = { action, body in
+            if action == "screenshare-start" { restoredSlides.append(body["slide"] as! Int) }
             if action == "list" { return ["bots": [["id": MockHTTP.bot, "status": "in_call_recording"]]] }
             return try await restartRequest(action, body)
         }
         let created = try await manager.handle("meeting-create", ["turns": [
-            ["botId": MockHTTP.bot, "voice": "v", "text": "first"],
+            ["botId": MockHTTP.bot, "voice": "v", "text": "first", "slideCue": ["preset": "night-sky", "slide": 4]],
             ["botId": MockHTTP.bot, "voice": "v", "text": "second"]]], request: managerRequest)
         let restartID = (created["meeting"] as! [String: Any])["id"] as! String
         for _ in 0..<2 {
@@ -354,6 +359,7 @@ final class MockHTTP: URLProtocol, @unchecked Sendable {
             for _ in 0..<100 where manager.hasActiveRuns { try await Task.sleep(for: .milliseconds(10)) }
             precondition(!manager.hasActiveRuns)
         }
+        precondition(restoredSlides == [4, 4])
         let snapshot = manager.snapshots[0]
         let preview = snapshot["turns"] as! [[String: Any]]
         precondition(preview[0]["status"] as? String == "upcoming" && preview[1]["status"] as? String == "completed")

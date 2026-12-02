@@ -3,7 +3,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TEST_DIR="$(mktemp -d)"
 trap 'rm -rf "$TEST_DIR"' EXIT
-swiftc -parse-as-library \
+swiftc -parse-as-library "$REPO_ROOT/macOS/BotSpeaker/MeetingSlide.swift" \
     "$REPO_ROOT/macOS/BotSpeaker/RecallController.swift" \
     "$REPO_ROOT/macOS/BotSpeaker/RecallMeetingInput.swift" \
     "$REPO_ROOT/macOS/BotSpeaker/RecallRunManager.swift" \

@@ -6,6 +6,7 @@ struct RecallMeetingTurn {
     let voice: String
     let text: String
     var overlapWithPrevious = false
+    var slideCue: MeetingSlide?
 }
 
 typealias RecallRequest = @MainActor (String, [String: Any]) async throws -> [String: Any]
@@ -36,8 +37,14 @@ enum RecallTurnRunner {
                     preparing: (Int) -> Void = { _ in },
                     completed: (Int, [String: Any], Bool) -> Void = { _, _, _ in }) async throws {
         guard turns.indices.contains(start) else { throw AppError("Start turn is outside the plan.") }
+        let presenter = turns.first { !$0.botID.isEmpty && !$0.botID.hasPrefix("local:") }?.botID
         var group: Set<String> = []
         for (index, turn) in turns.enumerated() {
+            if let cue = turn.slideCue {
+                try cue.validate()
+                guard presenter != nil else { throw AppError("Slide cues require a Recall speaker bot to present.") }
+                guard !turn.overlapWithPrevious else { throw AppError("Place the slide cue on the first turn of an overlap group.") }
+            }
             if !turn.overlapWithPrevious { group = [] }
             guard !(index == 0 && turn.overlapWithPrevious), group.insert(turn.botID).inserted else {
                 throw AppError("Overlapping turns need different speakers and a preceding turn.")
@@ -61,9 +68,14 @@ enum RecallTurnRunner {
                 while end < turns.count && turns[end].overlapWithPrevious { end += 1 }
                 try Task.checkCancellation()
                 progress(index)
+                let cue = index == start ? turns[...index].last(where: { $0.slideCue != nil })?.slideCue : turns[index].slideCue
+                if let cue, let presenter {
+                    _ = try await request("screenshare-start", ["botId": presenter, "preset": cue.preset, "slide": cue.slide])
+                }
                 // Dispatch all distinct speakers in the group before waiting for any of them.
                 for current in index..<end {
                     try Task.checkCancellation()
+                    if cue != nil && skipRequested() { break }
                     _ = try await request("dispatch", ["id": prepared[current - start]])
                 }
                 for current in index..<end {
@@ -116,6 +128,7 @@ final class RecallRunManager {
             ["id": id, "status": status, "turnIndex": index, "turnCount": turns.count, "error": error as Any? ?? NSNull(),
              "turns": turns.enumerated().map { index, turn in
                  ["turn": index + 1, "botId": turn.botID, "voice": turn.voice, "text": turn.text,
+                  "slideCue": turn.slideCue.map { ["preset": $0.preset, "slide": $0.slide] as [String: Any] } as Any? ?? NSNull(),
                   "overlapWithPrevious": turn.overlapWithPrevious, "status": turnStatuses[index]] as [String: Any]
              }, "history": history]
         }
@@ -142,7 +155,14 @@ final class RecallRunManager {
                 let voice = (item["voice"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
                 let text = (item["text"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !voice.isEmpty, !text.isEmpty else { throw AppError("Every turn needs voice and text.") }
-                return RecallMeetingTurn(botID: bot.uuidString.lowercased(), voice: voice, text: text, overlapWithPrevious: item["overlapWithPrevious"] as? Bool ?? false)
+                var cue: MeetingSlide?
+                if let value = item["slideCue"] {
+                    guard let object = value as? [String: Any] else { throw AppError("slideCue requires preset and slide.") }
+                    cue = try JSONDecoder().decode(MeetingSlide.self, from: JSONSerialization.data(withJSONObject: object))
+                    try cue?.validate()
+                    guard item["overlapWithPrevious"] as? Bool != true else { throw AppError("Place the slide cue on the first turn of an overlap group.") }
+                }
+                return RecallMeetingTurn(botID: bot.uuidString.lowercased(), voice: voice, text: text, overlapWithPrevious: item["overlapWithPrevious"] as? Bool ?? false, slideCue: cue)
             }
             let run = Run(turns); runs.append(run)
             return ["ok": true, "meeting": run.snapshot]
@@ -156,7 +176,8 @@ final class RecallRunManager {
             let startTurn = body["startTurn"] as? Int ?? 1
             guard (1...run.turns.count).contains(startTurn) else { throw AppError("startTurn must be between 1 and the turn count.") }
             let start = startTurn - 1
-            let bots = Set(run.turns[start...].map(\.botID))
+            var bots = Set(run.turns[start...].map(\.botID))
+            if run.turns.contains(where: { $0.slideCue != nil }) { bots.insert(run.turns[0].botID) }
             guard !runs.contains(where: { $0.task != nil && $0.turns.contains { bots.contains($0.botID) } }) else { throw AppError("A speaker bot is already used by another running meeting plan.") }
             for index in start..<run.turns.count { run.turnStatuses[index] = "upcoming" }
             run.status = "starting"; run.error = nil; run.index = -1; run.skip = false

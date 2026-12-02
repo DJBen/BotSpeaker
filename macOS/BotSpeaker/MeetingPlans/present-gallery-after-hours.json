@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "title": "Gallery After Hours curator review",
+  "speakers": [
+    {
+      "role": "Curator"
+    },
+    {
+      "role": "Visitor services lead"
+    }
+  ],
+  "turns": [
+    {
+      "speaker": 1,
+      "text": "At Linden Gallery we tried letting people come in after work. Before we add another opening, what did visitors do with the extra time?",
+      "slideCue": {
+        "preset": "gallery-after-hours",
+        "slide": 1
+      }
+    },
+    {
+      "speaker": 2,
+      "text": "One visitor went back to a print they'd already seen. I'd like to make room for more of that."
+    },
+    {
+      "speaker": 2,
+      "text": "Across four late openings we showed eighteen works in three rooms. Did visitors need someone to lead the whole route?",
+      "slideCue": {
+        "preset": "gallery-after-hours",
+        "slide": 2
+      }
+    },
+    {
+      "speaker": 1,
+      "text": "A short introduction seemed more useful. People wanted a starting point and permission to wander."
+    },
+    {
+      "speaker": 1,
+      "text": "On this route the foyer leads to the print room and then the sculpture hall. Where would you station a guide?",
+      "slideCue": {
+        "preset": "gallery-after-hours",
+        "slide": 3
+      }
+    },
+    {
+      "speaker": 2,
+      "text": "In the print room. From the foyer I can point people there, and they'll meet a person when they have a question."
+    },
+    {
+      "speaker": 2,
+      "text": "The route card asks visitors to pick up a guide, follow a theme, then leave a response. Could the response prompt travel with them?",
+      "slideCue": {
+        "preset": "gallery-after-hours",
+        "slide": 4
+      }
+    },
+    {
+      "speaker": 1,
+      "text": "Yes. Put it on the card so someone can jot down the title while the work is in front of them."
+    },
+    {
+      "speaker": 1,
+      "text": "Evening visits rose from 65 to 85, then 110 and 140. That's more than twice the opening-night count. What does that mean for the desk?",
+      "slideCue": {
+        "preset": "gallery-after-hours",
+        "slide": 5
+      }
+    },
+    {
+      "speaker": 2,
+      "text": "Have route cards ready before the doors open. We can spend those first minutes welcoming people."
+    },
+    {
+      "speaker": 2,
+      "text": "Here's the comment I mentioned. After work, someone finally had time to look twice at the same print.",
+      "slideCue": {
+        "preset": "gallery-after-hours",
+        "slide": 6
+      }
+    },
+    {
+      "speaker": 1,
+      "text": "Then let's avoid making the route feel one-way. I'll ask the guides to invite people back into the print room."
+    },
+    {
+      "speaker": 1,
+      "text": "The desk places cards at five. Curators check labels and lighting at five thirty. Guides welcome visitors at six. Who covers the print room when the doors open?",
+      "slideCue": {
+        "preset": "gallery-after-hours",
+        "slide": 7
+      }
+    },
+    {
+      "speaker": 2,
+      "text": "I'll assign a guide there for the first hour and keep the front desk staffed separately."
+    },
+    {
+      "speaker": 2,
+      "text": "With that coverage I can support a Thursday opening. Shall I put it on the rota?",
+      "slideCue": {
+        "preset": "gallery-after-hours",
+        "slide": 8
+      }
+    },
+    {
+      "speaker": 1,
+      "text": "Yes. Add Thursday, and bring back the first hour's questions along with the visitor count."
+    }
+  ]
+}

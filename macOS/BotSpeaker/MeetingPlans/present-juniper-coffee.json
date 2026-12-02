@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "title": "Juniper Coffee seasonal blend selection",
+  "speakers": [
+    {
+      "role": "Head roaster"
+    },
+    {
+      "role": "Café lead"
+    }
+  ],
+  "turns": [
+    {
+      "speaker": 1,
+      "text": "We need a seasonal house blend that tastes good at the counter and ten minutes later at a desk. What did the blind panel tell us?",
+      "slideCue": {
+        "preset": "juniper-coffee",
+        "slide": 1
+      }
+    },
+    {
+      "speaker": 2,
+      "text": "One sample kept getting mentioned after the cups cooled. Let's look at how we tasted before we name it."
+    },
+    {
+      "speaker": 2,
+      "text": "Twenty-four tasters tried three blends over two blind rounds. Why hide the labels from the bar team too?",
+      "slideCue": {
+        "preset": "juniper-coffee",
+        "slide": 2
+      }
+    },
+    {
+      "speaker": 1,
+      "text": "They know which roast I favor. I'd rather hear what they taste before they try to guess what I want."
+    },
+    {
+      "speaker": 1,
+      "text": "Cocoa, citrus, caramel. When you say caramel, are you talking about the first sip or the finish?",
+      "slideCue": {
+        "preset": "juniper-coffee",
+        "slide": 3
+      }
+    },
+    {
+      "speaker": 2,
+      "text": "The finish. Citrus caught my attention up front, but the sweetness was what made me reach for the cup again."
+    },
+    {
+      "speaker": 2,
+      "text": "We ground each sample, steeped the cups side by side, and scored them blind. Can we repeat that on the next roast?",
+      "slideCue": {
+        "preset": "juniper-coffee",
+        "slide": 4
+      }
+    },
+    {
+      "speaker": 1,
+      "text": "Yes. I'll keep the same grind and steep time so a change in preparation doesn't masquerade as a change in flavor."
+    },
+    {
+      "speaker": 1,
+      "text": "Blend C took fourteen first-choice votes out of twenty-four. A and B split the remaining ten. Would you put C on the menu on that evidence?",
+      "slideCue": {
+        "preset": "juniper-coffee",
+        "slide": 5
+      }
+    },
+    {
+      "speaker": 2,
+      "text": "For a trial, yes. I also want to know why people chose it, especially the customers who drink it black."
+    },
+    {
+      "speaker": 2,
+      "text": "One tasting note says C stayed sweet as it cooled and the taster would drink it without milk. That's the desk test we started with.",
+      "slideCue": {
+        "preset": "juniper-coffee",
+        "slide": 6
+      }
+    },
+    {
+      "speaker": 1,
+      "text": "Let's ask the bar team to taste a cooled shot when they dial it in, as well as a fresh one."
+    },
+    {
+      "speaker": 1,
+      "text": "I'll confirm blend ratios Monday. Your team dials in espresso Wednesday, and the guest menu starts Friday. What do you need from me?",
+      "slideCue": {
+        "preset": "juniper-coffee",
+        "slide": 7
+      }
+    },
+    {
+      "speaker": 2,
+      "text": "A reference sample from Monday so we can check Wednesday's shots against the cup the panel chose."
+    },
+    {
+      "speaker": 2,
+      "text": "Let's launch Blend C for one month. I'll collect café feedback for a first-week review. Can you join us for that tasting?",
+      "slideCue": {
+        "preset": "juniper-coffee",
+        "slide": 8
+      }
+    },
+    {
+      "speaker": 1,
+      "text": "Yes. I'll bring the reference sample and roast notes, and we can decide together whether to adjust the next batch."
+    }
+  ]
+}

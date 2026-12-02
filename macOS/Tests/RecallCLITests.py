@@ -102,7 +102,8 @@ try:
     assert 'Work continues' in result.stdout
     print('PASS: preparation, dispatch, speech repeats, waits, failure and timeout exits')
 
-    plan = {'turns': [{'botId': 'bot', 'voice': 'voice', 'text': 'hello'}]}
+    plan = {'turns': [{'botId': 'bot', 'voice': 'voice', 'text': 'hello',
+                       'slideCue': {'preset': 'gallery-after-hours', 'slide': 7}}]}
     run('meeting-create', '--file', '-', stdin=json.dumps(plan))
     assert calls[0][1] == plan
     run('meeting-start', 'plan', '--wait')

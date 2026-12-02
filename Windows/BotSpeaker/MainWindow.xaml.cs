@@ -997,7 +997,7 @@ public partial class MainWindow : Window
         OrchestrationTemplateTitle.Text = _orchestration.SelectedTemplate.Title;
         OrchestrationScriptPreview.Text = _orchestration.ConfiguredScriptPreview;
         PrepareMeetingButton.Content = "Host this transcript";
-        PrepareMeetingButton.IsEnabled = !_orchestration.IsBusy;
+        PrepareMeetingButton.IsEnabled = !_orchestration.IsBusy && _orchestration.SelectedTemplate.SlideCues.Length == 0;
     }
 
     private string? ShowSpeakerNameDialog(string currentName)

@@ -41,6 +41,7 @@ struct OrchestratedMeetingConfigurationView: View {
                         } catch { recallSetupError = error.localizedDescription }
                     }
                 }
+                if controller.selectedTemplate.slideCues != nil { Text("Host in Recall.ai to present the scripted slides.").font(.caption) }
                 if !controller.selectedTemplate.overlapTurnIndices.isEmpty {
                     Text("Includes simultaneous speech groups. Host in Recall.ai to play overlaps.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -107,7 +108,7 @@ struct OrchestratedMeetingConfigurationView: View {
                 }
                 .buttonStyle(.bordered)
                 .fixedSize()
-                .disabled(controller.isBusy || !controller.selectedTemplate.overlapTurnIndices.isEmpty)
+                .disabled(controller.isBusy || controller.selectedTemplate.slideCues != nil || !controller.selectedTemplate.overlapTurnIndices.isEmpty)
                 Button("Host in Recall.ai") {
                     do {
                         try model.selectRecallMeeting(controller)

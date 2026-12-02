@@ -41,3 +41,32 @@ Paired-machine hosting remains sequential and is disabled for a template with ov
 ## Existing CLI plans
 
 CLI `recall meeting-create --file` plans use `botId`, `voice`, and `text` per turn and refer to bots already in a call. They are a separate runtime format, not portable library files. The macOS runner now also accepts optional `overlapWithPrevious` on CLI turns. Use the portable format above for sidebar import; choose live speakers through the UI afterward. Windows is unchanged by this macOS UI feature.
+
+## Meetings with automatic slides
+
+Choose **Harbor Cycle pilot review**, **Night Sky observing weekend**, **Gallery After Hours curator review**, or **Juniper Coffee seasonal blend selection**, then **Host in Recall.ai**. Each meeting pairs two speakers with eight slides. In **Arrange turns**, choose a slide for a turn or leave **Keep current slide** selected. On macOS, open **Edit turns** to see the picker.
+
+Both desktop apps and their CLIs accept an optional cue on a spoken turn. The following runtime plan shows the JSON shape. Replace the bot UUID and voice ID before use.
+
+```json
+{
+  "turns": [
+    {
+      "botId": "00000000-0000-0000-0000-000000000001",
+      "voice": "YOUR_VOICE_ID",
+      "text": "Look at Vega, Deneb, and Altair. Can you trace the triangle?",
+      "slideCue": { "preset": "night-sky", "slide": 3 }
+    }
+  ]
+}
+```
+
+Run `botspeaker recall meeting-create --file plan.json`, then `botspeaker recall meeting-start MEETING_ID --wait` using the ID returned by the first command. On Windows, use the executable name `botspeaker-cli`. The first remote speaker in script order presents throughout. Each cue waits for Recall to accept the new image before dispatching speech. Turns without cues keep the current image. The last slide stays up until the bot leaves or you stop its screen share. With macOS overlapping turns, put the cue on the first turn of the group. Starting partway through a macOS plan restores the most recent cue.
+
+The four portable plans in `macOS/BotSpeaker/MeetingPlans/present-*.json` use the same cue format. For example, convert Night Sky to a CLI runtime plan after setting the two bot IDs and voice IDs in your shell:
+
+```sh
+jq --arg a "$BOT_1" --arg b "$BOT_2" --arg v "$VOICE_1" --arg w "$VOICE_2" \
+  '{turns: [.turns[] | . + (if .speaker == 1 then {botId:$a,voice:$v} else {botId:$b,voice:$w} end) | del(.speaker)]}' \
+  macOS/BotSpeaker/MeetingPlans/present-night-sky.json > plan.json
+```

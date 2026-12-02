@@ -10,6 +10,7 @@ struct OrchestratedPlanFile: Codable {
         let speaker: Int
         let text: String
         var overlapWithPrevious: Bool?
+        var slideCue: MeetingSlide?
     }
     let version: Int
     let title: String
@@ -24,7 +25,7 @@ struct OrchestratedPlanFile: Codable {
         }
         turns = try template.parsedTurns().enumerated().map { index, turn in
             Turn(speaker: turn.speakerIndex + 1, text: turn.text,
-                 overlapWithPrevious: template.overlapTurnIndices.contains(index) ? true : nil)
+                 overlapWithPrevious: template.overlapTurnIndices.contains(index) ? true : nil, slideCue: template.slideCues?[index])
         }
     }
 
@@ -40,7 +41,9 @@ struct OrchestratedPlanFile: Codable {
             guard (1...speakers.count).contains(turn.speaker), !turn.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 throw AppError("Turn \(index + 1) needs text and a valid one-based speaker number.")
             }
+            try turn.slideCue?.validate()
             if turn.overlapWithPrevious == true {
+                guard turn.slideCue == nil else { throw AppError("Place the slide cue on the first turn of an overlap group.") }
                 guard index > 0, !group.contains(turn.speaker) else {
                     throw AppError("Turn \(index + 1) cannot overlap: each simultaneous speaker must be different, and the first turn cannot overlap.")
                 }
@@ -54,6 +57,8 @@ struct OrchestratedPlanFile: Codable {
             text: turns.map { "{{speaker_\($0.speaker)}}: " + $0.text.components(separatedBy: .newlines).filter { !$0.isEmpty }.joined(separator: " ") }.joined(separator: "\n\n")
         )
         result.overlapTurnIndices = turns.indices.filter { turns[$0].overlapWithPrevious == true }
+        let cues = turns.enumerated().compactMap { index, turn in turn.slideCue.map { (index, $0) } }
+        result.slideCues = cues.isEmpty ? nil : Dictionary(uniqueKeysWithValues: cues)
         return result
     }
 }

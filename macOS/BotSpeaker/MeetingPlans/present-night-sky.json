@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "title": "Night Sky observing weekend",
+  "speakers": [
+    {
+      "role": "Site lead"
+    },
+    {
+      "role": "Volunteer guide"
+    }
+  ],
+  "turns": [
+    {
+      "speaker": 1,
+      "text": "We're deciding whether to book Pine Ridge again. If a first-time observer came back for one more weekend, what would you want them to see?",
+      "slideCue": {
+        "preset": "night-sky",
+        "slide": 1
+      }
+    },
+    {
+      "speaker": 2,
+      "text": "I'd like them to find the Summer Triangle for themselves, then show it to a partner."
+    },
+    {
+      "speaker": 2,
+      "text": "We had twelve observers, four telescopes and two nights. That's three people per scope. How do we keep the third person involved?",
+      "slideCue": {
+        "preset": "night-sky",
+        "slide": 2
+      }
+    },
+    {
+      "speaker": 1,
+      "text": "Give them the sky log. Rotate who aims, who looks, and who records the field."
+    },
+    {
+      "speaker": 1,
+      "text": "Use Vega as your first landmark. Now pick out Deneb and Altair. Can you trace the triangle without looking through the telescope?",
+      "slideCue": {
+        "preset": "night-sky",
+        "slide": 3
+      }
+    },
+    {
+      "speaker": 2,
+      "text": "Yes, and that gives everyone a common starting point before the eyepieces come out."
+    },
+    {
+      "speaker": 2,
+      "text": "Our log starts with aligning the mount, then recording the sky and comparing sketches. Why save the comparison for last?",
+      "slideCue": {
+        "preset": "night-sky",
+        "slide": 4
+      }
+    },
+    {
+      "speaker": 1,
+      "text": "If you see my sketch first, it's easy to draw what I expected to see. Independent sketches tell us more."
+    },
+    {
+      "speaker": 1,
+      "text": "Thursday gave us two usable hours after sunset. By Sunday the chart reaches six. Would you promise a group six hours next time?",
+      "slideCue": {
+        "preset": "night-sky",
+        "slide": 5
+      }
+    },
+    {
+      "speaker": 2,
+      "text": "No. Saturday gave us five, but the spread across these four evenings is exactly why I want a weather option."
+    },
+    {
+      "speaker": 2,
+      "text": "A volunteer wrote that the triangle came into view when we dimmed the path lights. That's a setup change we can repeat.",
+      "slideCue": {
+        "preset": "night-sky",
+        "slide": 6
+      }
+    },
+    {
+      "speaker": 1,
+      "text": "I'll mark the walking route in red before dusk so people can find the scopes comfortably."
+    },
+    {
+      "speaker": 1,
+      "text": "I'll mark it at seven thirty. Guides align the four telescopes at eight fifteen, and observers start paired logs at nine. Does that leave enough setup time?",
+      "slideCue": {
+        "preset": "night-sky",
+        "slide": 7
+      }
+    },
+    {
+      "speaker": 2,
+      "text": "Yes, if the guides arrive before the observers. I'll send them separate arrival times."
+    },
+    {
+      "speaker": 2,
+      "text": "Let's reserve the ridge for two nights and keep one evening open for cloud cover. I'll tell volunteers which evening to hold.",
+      "slideCue": {
+        "preset": "night-sky",
+        "slide": 8
+      }
+    },
+    {
+      "speaker": 1,
+      "text": "I'll handle the reservation and make the weather call before anyone drives up."
+    }
+  ]
+}

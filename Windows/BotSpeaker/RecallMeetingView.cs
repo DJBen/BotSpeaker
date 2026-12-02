@@ -198,6 +198,19 @@ public sealed class RecallMeetingView : UserControl
             if (i < turns.Count-1) actions.Children.Add(Button("↓", () => { (turns[index+1],turns[index]) = (turns[index],turns[index+1]); return Task.CompletedTask; }));
             actions.Children.Add(Button("Remove turn", () => { turns.RemoveAt(index); return Task.CompletedTask; }));
             row.Children.Add(actions);
+            var slides = new ComboBox { MinWidth = 220, HorizontalAlignment = HorizontalAlignment.Left };
+            slides.Items.Add(new ComboBoxItem { Content = "Keep current slide" });
+            slides.SelectedIndex = 0;
+            foreach (var deck in RecallController.SlideDecks) {
+                for (int n = 0; n < deck.Titles.Length; n++) {
+                    var cue = new MeetingSlide(deck.Id, n + 1);
+                    var option = new ComboBoxItem { Content = $"{deck.Name} · {n + 1}. {deck.Titles[n]}", Tag = cue };
+                    slides.Items.Add(option);
+                    if (turn.SlideCue == cue) slides.SelectedItem = option;
+                }
+            }
+            slides.SelectionChanged += (_, _) => turns[index] = turns[index] with { SlideCue = (slides.SelectedItem as ComboBoxItem)?.Tag as MeetingSlide };
+            row.Children.Add(slides);
             var text = new TextBox { Text = Resolve(turn.Text), AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 70, MaxHeight = 150, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new(5) };
             text.TextChanged += (_, _) => turns[index] = turns[index] with { Text = text.Text };
             row.Children.Add(text); body.Children.Add(row);
@@ -256,7 +269,7 @@ public sealed class RecallMeetingView : UserControl
         body.Children.Add(new TextBlock { Text = "Skip advances to the next turn. Audio already sent may finish playing over the next speaker.", TextWrapping = TextWrapping.Wrap, Margin = new(0,8,0,0) });
         try {
             using var host = includeHost.IsChecked == true ? model.CreateLocalMeetingSpeech(model.Recall.HandleAsync, run.Token) : null;
-            var plan = turns.Select(t => new RecallMeetingTurn(IsHost(t.SpeakerIndex) ? "local" : speakers[t.SpeakerIndex].Bot, speakers[t.SpeakerIndex].Voice, Resolve(t.Text))).ToArray();
+            var plan = turns.Select(t => new RecallMeetingTurn(IsHost(t.SpeakerIndex) ? "local" : speakers[t.SpeakerIndex].Bot, speakers[t.SpeakerIndex].Voice, Resolve(t.Text), t.SlideCue)).ToArray();
             Func<string, JsonObject, Task<JsonObject>> request = host == null ? model.Recall.HandleAsync : host.HandleAsync;
             await RecallTurnRunner.RunAsync(plan, request, index => {
                 skipRequested = false; skip.IsEnabled = true;

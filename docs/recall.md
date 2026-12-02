@@ -338,6 +338,8 @@ recorder's internal meeting UUID; update it to that UUID when importing if neede
 
 Enable **Include this computer as speaker 1**, enter your meeting display name, and choose speaker 1’s voice. An N-person script invites N−1 Recall bots. Set BotSpeaker output to **CABLE Input**, system default recording device and meeting microphone to **CABLE Output**, then unmute the host. Leave the meeting speaker on your headphones or speakers.
 
+Both app and CLI meeting plans support automatic slide changes. See [scripted slide cues and the four deck meetings](meeting-plans.md#meetings-with-automatic-slides).
+
 Windows CLI plans accept `"botId": "local"` for host turns. For an existing bot-only plan, `botspeaker-cli recall meeting-create --file plan.json --include-host` converts every turn belonging to the first turn’s speaker to local. Invite only the remaining speakers’ bots. Both paths prepare every clip before playback and preserve the turn order. Stop and skip stop local playback; remote audio already sent may finish.
 
 After each meeting, including failed or interrupted runs, remove its bots with `botspeaker-cli recall remove-all --meeting MEETING_URL` and verify a meeting-scoped list has no active bots. Stopping a plan alone leaves its bots joined.
