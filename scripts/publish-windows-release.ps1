@@ -188,6 +188,9 @@ try {
     }
     $UploadPaths = @($ZipPath, $ChecksumPath, $CliZipPath, $CliChecksumPath) + @($UpdateAssets.FullName)
     if ($BuildOnly) {
+        # Stage Velopack's portable archive with the other ZIPs collected by CI.
+        Get-ChildItem -LiteralPath $UpdateDirectory -Filter '*-Portable.zip' -File |
+            Copy-Item -Destination $DistDirectory
         Write-Host "Built Windows release artifacts in $DistDirectory (nothing published)."
         return
     }

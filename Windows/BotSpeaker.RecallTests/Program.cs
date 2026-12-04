@@ -234,11 +234,11 @@ internal static class Program
         Check(sentTurns.SequenceEqual(new[] { "speaker-one", "speaker-two" }), "meeting dispatches speakers in turn order");
         sentTurns.Clear(); cancellationSent = false;
         bool skipTurn = false;
-        await RecallTurnRunner.RunAsync(plan, MeetingRequest, index => skipTurn = index == 0, default, () => skipTurn);
+        await RecallTurnRunner.RunAsync(plan, MeetingRequest, index => skipTurn = index == 0, default, () => skipTurn && currentJob.Length > 0);
         Check(cancellationSent && sentTurns.SequenceEqual(new[] { "speaker-one", "speaker-two" }), "skip cancels only current turn and continues with next speaker");
         sentTurns.Clear(); cancellationSent = false;
         await RecallTurnRunner.RunAsync(plan, MeetingRequest, index => skipTurn = index == 1, default, () => skipTurn);
-        Check(cancellationSent && sentTurns.Count == 2, "skipping final turn finishes the run without an extra dispatch");
+        Check(cancellationSent && sentTurns.SequenceEqual(new[] { "speaker-one" }), "skipping final turn before dispatch finishes without sending it");
 
         sentTurns.Clear(); fail = true;
         try { await RecallTurnRunner.RunAsync(plan, MeetingRequest, _ => {}, default); throw new Exception("Expected speech failure"); }
