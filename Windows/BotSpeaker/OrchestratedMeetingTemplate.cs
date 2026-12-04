@@ -30,7 +30,7 @@ public sealed record OrchestratedMeetingTemplate(
         "meeting-assistant-launch-readiness" => ["Daniel Kim", "Amara Okafor", "Rafael Costa", "Priya Shah"],
         "api-latency-incident-review" => ["Omar Haddad", "Mei Chen", "Gabriel Santos"],
         "performance-review-one-on-one" => ["Sofia Martinez", "Arjun Patel"],
-        _ => ["Aisha Rahman", "Daniel Kim", "Sofia Martinez", "Omar Haddad", "Mei Chen", "Gabriel Santos", "Priya Shah", "Kwame Mensah", "Elena Petrova", "Lucas Oliveira", "Hana Suzuki", "Noah Williams"]
+        _ => ["Aisha Rahman", "Daniel Kim", "Sofia Martinez", "Omar Haddad", "Mei Chen", "Gabriel Santos", "Priya Shah", "Kwame Mensah", "Elena Petrova", "Lucas Oliveira", "Hana Suzuki", "Noah Williams", "Nadia Ali", "David Chen", "Clara Dubois"]
     };
 
     public MeetingSlide?[] SlideCues { get; init; } = [];
@@ -180,22 +180,26 @@ public sealed record OrchestratedMeetingTemplate(
         """);
 
     public static readonly IReadOnlyList<OrchestratedMeetingTemplate> All =
-        [LaunchReadiness, ApiIncidentReview, PerformanceReviewOneOnOne, .. PresentationPlans()];
+        [LaunchReadiness, ApiIncidentReview, PerformanceReviewOneOnOne, ReadPlan("library-open-house", "30 turns"), .. PresentationPlans()];
 
     private static IEnumerable<OrchestratedMeetingTemplate> PresentationPlans()
     {
         foreach (var deck in RecallController.SlideDecks) {
-            var id = "present-" + deck.Id;
-            using var stream = typeof(OrchestratedMeetingTemplate).Assembly.GetManifestResourceStream($"BotSpeaker.{id}.json")
-                ?? throw new InvalidOperationException($"Missing presentation plan {id}.");
-            var plan = JsonNode.Parse(stream)!;
-            var turns = plan["turns"]!.AsArray();
-            var roles = plan["speakers"]!.AsArray().Select(s => s!["role"]!.GetValue<string>()).ToArray();
-            var paragraphs = turns.Select(t => "{{speaker_" + t!["speaker"] + "}}: " + t["text"]);
-            yield return new(id, plan["title"]!.GetValue<string>(), $"{roles.Length} speakers · {deck.Titles.Length} slides",
-                roles, roles.Select(_ => "").ToArray(), string.Join("\n\n", paragraphs)) {
-                SlideCues = turns.Select(t => MeetingSlide.Read(t!["slideCue"])).ToArray()
-            };
+            yield return ReadPlan("present-" + deck.Id, $"{deck.Titles.Length} slides");
         }
+    }
+
+    private static OrchestratedMeetingTemplate ReadPlan(string id, string detail)
+    {
+        using var stream = typeof(OrchestratedMeetingTemplate).Assembly.GetManifestResourceStream($"BotSpeaker.{id}.json")
+            ?? throw new InvalidOperationException($"Missing meeting plan {id}.");
+        var plan = JsonNode.Parse(stream)!;
+        var turns = plan["turns"]!.AsArray();
+        var roles = plan["speakers"]!.AsArray().Select(s => s!["role"]!.GetValue<string>()).ToArray();
+        var paragraphs = turns.Select(t => "{{speaker_" + t!["speaker"] + "}}: " + t["text"]);
+        return new(id, plan["title"]!.GetValue<string>(), $"{roles.Length} speakers · {detail}",
+            roles, roles.Select(_ => "").ToArray(), string.Join("\n\n", paragraphs)) {
+            SlideCues = turns.Select(t => MeetingSlide.Read(t!["slideCue"])).ToArray()
+        };
     }
 }

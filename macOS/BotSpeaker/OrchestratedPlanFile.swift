@@ -32,9 +32,9 @@ struct OrchestratedPlanFile: Codable {
     func template(id: String = UUID().uuidString) throws -> OrchestratedMeetingTemplate {
         guard version == 1 else { throw AppError("Unsupported plan version. Use version 1.") }
         guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              (2...12).contains(speakers.count), speakers.allSatisfy({ !$0.role.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }),
+              (2...15).contains(speakers.count), speakers.allSatisfy({ !$0.role.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }),
               (1...450).contains(turns.count) else {
-            throw AppError("A plan needs a title, 2–12 speakers with roles, and 1–450 turns.")
+            throw AppError("A plan needs a title, 2–15 speakers with roles, and 1–450 turns.")
         }
         var group: Set<Int> = []
         for (index, turn) in turns.enumerated() {

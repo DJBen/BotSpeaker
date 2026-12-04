@@ -10,5 +10,5 @@
   <ItemGroup><EmbeddedResource Include="../BotSpeaker/recall-test-screen.jpg" LogicalName="BotSpeaker.recall-test-screen.jpg" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../macOS/BotSpeaker/recall-slide-decks.json" LogicalName="BotSpeaker.recall-slide-decks.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../macOS/BotSpeaker/recall-slide-*.jpg" LogicalName="BotSpeaker.%(Filename)%(Extension)" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../macOS/BotSpeaker/MeetingPlans/present-*.json" LogicalName="BotSpeaker.%(Filename)%(Extension)" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../macOS/BotSpeaker/MeetingPlans/present-*.json;../../macOS/BotSpeaker/MeetingPlans/library-open-house.json" LogicalName="BotSpeaker.%(Filename)%(Extension)" /></ItemGroup>
 </Project>

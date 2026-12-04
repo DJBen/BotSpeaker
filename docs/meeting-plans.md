@@ -30,7 +30,7 @@ The release and research scripts are at least 1,000 words longer than the short 
 }
 ```
 
-Speaker numbers are **one-based** and refer to the order of `speakers`. A plan requires a nonempty title, 2–12 speakers with nonempty roles, and 1–450 turns with nonempty text. `gender` is an optional preference for default voice selection. `{{speaker_1}}` and similar placeholders inside speech resolve to the names selected in the app. Line breaks inside one turn are normalized to spaces.
+Speaker numbers are **one-based** and refer to the order of `speakers`. A plan requires a nonempty title, 2–15 speakers with nonempty roles, and 1–450 turns with nonempty text. `gender` is an optional preference for default voice selection. `{{speaker_1}}` and similar placeholders inside speech resolve to the names selected in the app. Line breaks inside one turn are normalized to spaces.
 
 `overlapWithPrevious` defaults to false. When true, the turn starts in the same group as the previous turn. Consecutive true values extend that group. The first turn cannot overlap, and a speaker cannot appear twice in a group. After dispatching every speaker in a group, playback waits for all of them before beginning the next group. This creates simultaneous speech rather than a precisely timed interruption midway through another turn; remote network timing may vary.
 

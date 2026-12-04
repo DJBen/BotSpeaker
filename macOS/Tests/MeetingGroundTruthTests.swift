@@ -42,6 +42,10 @@ struct ElevenLabsVoice { static func shortName(from name: String) -> String { na
             precondition(turns.allSatisfy { $0.text.split(separator: " ").count <= 25 })
             for index in turns.indices { precondition(index.isMultiple(of: 2) == (turns[index].speakerIndex == 0)) }
         }
+        let library = OrchestratedMeetingTemplate.all.first { $0.id == "library-open-house" }!
+        let libraryTurns = try library.parsedTurns()
+        precondition(library.speakerCount == 15 && library.overlapTurnIndices.isEmpty)
+        for seat in 0..<15 { precondition(libraryTurns.filter { $0.speakerIndex == seat }.count == 2) }
         precondition(SlideDeck.all.count == 4)
         for deck in SlideDeck.all {
             let url = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent("present-" + deck.id + ".json")

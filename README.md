@@ -10,13 +10,13 @@ The macOS app is a native SwiftUI desktop app with bundled **DirectMic** routing
 
 [Download the latest BotSpeaker builds from GitHub Releases](https://github.com/DJBen/BotSpeaker/releases).
 
-- **macOS 14 or later:** [`BotSpeaker-0.9.1-universal.dmg`](https://github.com/DJBen/BotSpeaker/releases/tag/0.9.1), signed with Developer ID and notarized by Apple. Supports Apple Silicon and Intel; includes the DirectMic driver and installer.
-- **macOS command line tool** (optional, for scripts and LLM agents): install or update it with one line. The command below installs the signed macOS 0.9.1 binary. The version is pinned to this macOS release.
+- **macOS 14 or later:** [`BotSpeaker-0.9.2-universal.dmg`](https://github.com/DJBen/BotSpeaker/releases/tag/0.9.2), signed with Developer ID and notarized by Apple. Supports Apple Silicon and Intel; includes the DirectMic driver and installer.
+- **macOS command line tool** (optional, for scripts and LLM agents): install or update it with one line. The command below installs the signed macOS 0.9.2 binary. The version is pinned to this macOS release.
 
   ```sh
-  curl -fsSL https://raw.githubusercontent.com/DJBen/BotSpeaker/main/scripts/install-cli.sh | bash -s -- --version 0.9.1
+  curl -fsSL https://raw.githubusercontent.com/DJBen/BotSpeaker/main/scripts/install-cli.sh | bash -s -- --version 0.9.2
   ```
-- **Windows 10/11 x64:** [BotSpeaker 0.9.1 installer](https://github.com/DJBen/BotSpeaker/releases/download/0.9.1/BotSpeaker.Windows-win-Setup.exe), with host participation, automatic update downloads and Desktop/Start menu shortcuts. Existing portable users should install once. A [portable ZIP](https://github.com/DJBen/BotSpeaker/releases/download/0.9.1/BotSpeaker-Windows-x64-0.9.1.zip) is also available for manual updates. Both are self-contained and currently unsigned, so Windows SmartScreen may warn on first launch.
+- **Windows 10/11 x64:** [BotSpeaker 0.9.2 installer](https://github.com/DJBen/BotSpeaker/releases/download/0.9.2/BotSpeaker.Windows-win-Setup.exe), with host participation, automatic update downloads and Desktop/Start menu shortcuts. Existing portable users should install once. A [portable ZIP](https://github.com/DJBen/BotSpeaker/releases/download/0.9.2/BotSpeaker-Windows-x64-0.9.2.zip) is also available for manual updates. Both are self-contained and currently unsigned, so Windows SmartScreen may warn on first launch.
 - **Windows command line tool** `botspeaker-cli` (optional, for scripts and LLM agents; needs the Windows app from 0.4.1 or later): install or update it with one line in PowerShell.
 
   ```powershell
@@ -34,6 +34,8 @@ The repository and its release downloads are public.
 ![BotSpeaker on macOS: ad hoc speech controls](docs/screenshots/speak.png)
 
 ## Scripts and playback
+
+**Library open house** is a 15-person orchestrated meeting on macOS and Windows. Each participant speaks twice across 30 sequential turns as a library team moves a rainy-day event indoors.
 
 The built-in library includes short release and sprint checks, an API incident review, a performance-review 1:1, and the four-speaker **AI meeting assistant launch readiness** conversation. The launch review now has **21 turns**, with about **50% more spoken words** and utterances ranging from quick acknowledgments to extended explanations. Actual duration depends on the selected voices and speech model.
 

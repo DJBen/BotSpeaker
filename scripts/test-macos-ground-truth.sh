@@ -10,4 +10,5 @@ swiftc -parse-as-library "$REPO_ROOT/macOS/BotSpeaker/MeetingSlide.swift" \
     "$REPO_ROOT/macOS/BotSpeaker/OrchestratedPlanFile.swift" \
     "$REPO_ROOT/macOS/Tests/MeetingGroundTruthTests.swift" -o "$TEST_DIR/ground-truth-tests"
 cp "$REPO_ROOT/macOS/BotSpeaker/recall-slide-decks.json" "$TEST_DIR/"
+cp "$REPO_ROOT/macOS/BotSpeaker/MeetingPlans/"*.json "$TEST_DIR/"
 "$TEST_DIR/ground-truth-tests" "$REPO_ROOT/macOS/BotSpeaker/MeetingPlans"

@@ -25,7 +25,7 @@ struct OrchestratedMeetingTemplate: Identifiable, Hashable, Codable {
             "customer-research": ["Nadia Ali", "Mateo Garcia", "Yuna Sato", "Samuel Okoro", "Clara Dubois"]
         ]
         let fallback = ["Aisha Rahman", "Daniel Kim", "Sofia Martinez", "Omar Haddad", "Mei Chen", "Gabriel Santos",
-                        "Priya Shah", "Kwame Mensah", "Elena Petrova", "Lucas Oliveira", "Hana Suzuki", "Noah Williams"]
+                        "Priya Shah", "Kwame Mensah", "Elena Petrova", "Lucas Oliveira", "Hana Suzuki", "Noah Williams", "Nadia Ali", "David Chen", "Clara Dubois"]
         return casts[id] ?? Array(fallback.prefix(speakerCount))
     }
 
@@ -145,7 +145,7 @@ struct OrchestratedMeetingTemplate: Identifiable, Hashable, Codable {
     static let all = [quickFivePerson, quickFourPerson, launchReadiness, apiIncidentReview, performanceReviewOneOnOne] + bundledPlans
 
     private static let bundledPlans: [OrchestratedMeetingTemplate] = {
-        ["release-deep-dive", "incident-workshop", "customer-research",
+        ["library-open-house", "release-deep-dive", "incident-workshop", "customer-research",
          "present-harbor-cycle", "present-night-sky", "present-gallery-after-hours", "present-juniper-coffee"].compactMap { name in
             guard let url = Bundle.main.url(forResource: name, withExtension: "json"),
                   let data = try? Data(contentsOf: url),

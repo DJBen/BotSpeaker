@@ -5,6 +5,12 @@ internal static class PresentationCoverage
 {
     internal static async Task Run()
     {
+        var library = OrchestratedMeetingTemplate.All.Single(plan => plan.Id == "library-open-house");
+        var turnsBySeat = library.ParseTurns(library.Text).ToLookup(turn => turn.SpeakerIndex);
+        if (library.SpeakerCount != 15 || library.DefaultSpeakerNames.Distinct().Count() != 15 ||
+            Enumerable.Range(0, 15).Any(seat => turnsBySeat[seat].Count() != 2))
+            throw new Exception("Expected two turns for each of fifteen library speakers.");
+
         foreach (var deck in RecallController.SlideDecks) {
             var template = OrchestratedMeetingTemplate.All.Single(plan => plan.Id == "present-" + deck.Id);
             var turns = template.ParseTurns(template.Text);

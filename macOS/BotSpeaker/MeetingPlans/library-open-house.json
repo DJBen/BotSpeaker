@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "title": "Library open house",
+  "speakers": [
+    {
+      "role": "Branch Manager"
+    },
+    {
+      "role": "Welcome Desk Lead"
+    },
+    {
+      "role": "Facilities Coordinator"
+    },
+    {
+      "role": "Accessibility Advisor"
+    },
+    {
+      "role": "Children’s Librarian"
+    },
+    {
+      "role": "Teen Program Lead"
+    },
+    {
+      "role": "Volunteer Coordinator"
+    },
+    {
+      "role": "Local Historian"
+    },
+    {
+      "role": "Audio Technician"
+    },
+    {
+      "role": "Reading Room Librarian"
+    },
+    {
+      "role": "Community Liaison"
+    },
+    {
+      "role": "Print Designer"
+    },
+    {
+      "role": "Digital Services Librarian"
+    },
+    {
+      "role": "Café Manager"
+    },
+    {
+      "role": "Event Producer"
+    }
+  ],
+  "turns": [
+    {
+      "speaker": 1,
+      "text": "The forecast just moved our courtyard open house indoors. Doors open at ten tomorrow. Can we still fit the story hour and the neighborhood listening booth without turning the front desk into a traffic jam?"
+    },
+    {
+      "speaker": 2,
+      "text": "Yesterday six strollers filled the whole lobby. If we check people in there, the line will reach the sidewalk before the first story starts."
+    },
+    {
+      "speaker": 3,
+      "text": "The map room has a second door and a wide turning circle. I can move the folding tables there tonight. Would that work for check-in?"
+    },
+    {
+      "speaker": 4,
+      "text": "Yes, if both doors stay clear. I walked the route this morning. The rug at the east entrance curls up under a wheel, so please roll it away."
+    },
+    {
+      "speaker": 5,
+      "text": "Families usually head straight for the puppet banner. Put it just past check-in and I can lead the first group down together."
+    },
+    {
+      "speaker": 6,
+      "text": "My teen volunteers painted that banner. They'll be delighted it has a job. Where do they send someone who just wants the listening booth?"
+    },
+    {
+      "speaker": 7,
+      "text": "I can put a guide at the fork, but I only have one spare person after lunch. How long does the booth need a line?"
+    },
+    {
+      "speaker": 8,
+      "text": "Our longest oral history is six minutes. With one headset, that line is going to crawl. Could people choose a short clip first?"
+    },
+    {
+      "speaker": 9,
+      "text": "We have two spare players. I'll load a ninety-second excerpt on each and leave the full interviews on the seated station."
+    },
+    {
+      "speaker": 10,
+      "text": "Please put those players on the wall away from the reading room. Last year I could recite the ferry captain's interview from my desk by noon."
+    },
+    {
+      "speaker": 11,
+      "text": "He does tell a good story. His granddaughter is coming at eleven and asked whether she could read along with him."
+    },
+    {
+      "speaker": 12,
+      "text": "I have the transcript. I can print large-type copies, but somebody needs to check the ferry names before I send the pages downstairs."
+    },
+    {
+      "speaker": 13,
+      "text": "I scanned the original logbook. It says Willow on both crossings. I'll fix the online transcript and send you the corrected file before four."
+    },
+    {
+      "speaker": 14,
+      "text": "One more traffic question. The old map has coffee beside the seated station. Do we really want people balancing hot cups over those players?"
+    },
+    {
+      "speaker": 15,
+      "text": "Let's move refreshments to the tiled alcove. That frees the long wall for headsets. Can we walk through what the first visitor sees?"
+    },
+    {
+      "speaker": 2,
+      "text": "From the east door they see my desk in the map room. If they're already registered, I'll wave them through and keep the turning circle open."
+    },
+    {
+      "speaker": 3,
+      "text": "I'll take the rug up tonight and mark the table feet with tape so the morning crew can put everything back after cleaning."
+    },
+    {
+      "speaker": 4,
+      "text": "Leave one chair beside check-in. Someone waiting for a guide should be able to sit and still see the desk."
+    },
+    {
+      "speaker": 5,
+      "text": "I'll bring a second puppet to that chair. A child waiting for a sibling can join the story without losing their place."
+    },
+    {
+      "speaker": 6,
+      "text": "We'll hang the banner at nine and walk the route with an empty stroller. I'll text the desk if a turn feels tight."
+    },
+    {
+      "speaker": 7,
+      "text": "That walk doubles as our volunteer briefing. After lunch my spare guide stays at the fork, and the desk can call me for relief."
+    },
+    {
+      "speaker": 8,
+      "text": "I'll listen to the short clips tonight. Please keep the bell at the start of the ferry story. That's the sound his granddaughter remembers."
+    },
+    {
+      "speaker": 9,
+      "text": "The bell stays. I'll set the volume on each player and label the buttons so visitors can restart it themselves."
+    },
+    {
+      "speaker": 10,
+      "text": "I'll check the sound from my desk during setup. If it carries, we can turn the players inward before anyone arrives."
+    },
+    {
+      "speaker": 11,
+      "text": "I'll meet the family at eleven with the corrected transcript. They can take their time at the seated station."
+    },
+    {
+      "speaker": 12,
+      "text": "I'll print three copies for the booth and one for the family. The new map will show coffee in the tiled alcove."
+    },
+    {
+      "speaker": 13,
+      "text": "I'll put the same map on the event page tonight. The old courtyard link will point to the indoor directions."
+    },
+    {
+      "speaker": 14,
+      "text": "I'll bring covered jugs to the alcove at nine thirty. The return tray can go beside the sink, clear of the route back to the desk."
+    },
+    {
+      "speaker": 15,
+      "text": "That gives us half an hour for a visitor walk-through at nine thirty. I'll start at the east door with the map and try both routes."
+    },
+    {
+      "speaker": 1,
+      "text": "Good. We'll meet at the east door for that walk. If either route is blocked, hold the doors and call me. Otherwise I'll welcome the first group at ten."
+    }
+  ]
+}
