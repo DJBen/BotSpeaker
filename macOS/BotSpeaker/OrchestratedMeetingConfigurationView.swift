@@ -22,6 +22,35 @@ struct OrchestratedMeetingConfigurationView: View {
     }
 
     private var hostConfiguration: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                configurationContent
+                    .padding(22)
+            }
+            Divider()
+            hostingActions
+                .padding(.horizontal, 22)
+                .padding(.vertical, 12)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(minWidth: 540, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .task {
+            await model.loadVoicesIfNeeded()
+            controller.applyDefaultTemplateVoices()
+        }
+        .alert("Edit Speaker Name", isPresented: isEditingSpeakerName) {
+            TextField("Speaker name", text: $draftSpeakerName)
+            Button("Cancel", role: .cancel) {
+                editingSpeakerSlot = nil
+            }
+            Button("Save", action: saveSpeakerName)
+                .disabled(draftSpeakerName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        } message: {
+            Text("Replaces the placeholder throughout the script.")
+        }
+    }
+
+    private var configurationContent: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 3) {
                 HStack {
@@ -65,76 +94,59 @@ struct OrchestratedMeetingConfigurationView: View {
             }
 
             GroupBox("Script preview") {
-                ScrollView {
-                    Text(controller.configuredScriptPreview)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(8)
-                }
-                .frame(minHeight: 180)
-                .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 7))
-                .overlay(RoundedRectangle(cornerRadius: 7).stroke(.separator))
-                .padding(6)
+                Text(controller.configuredScriptPreview)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(8)
+                    .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 7))
+                    .overlay(RoundedRectangle(cornerRadius: 7).stroke(.separator))
+                    .padding(6)
             }
+        }
+    }
 
-            HStack {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(controller.isHost
-                        ? "Use the active host group with this \(controller.selectedTemplate.speakerCount)-speaker script."
-                        : "A reusable host code will be created before opening this \(controller.selectedTemplate.speakerCount)-speaker script.")
+    private var hostingActions: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(controller.isHost
+                    ? "Use the active host group with this \(controller.selectedTemplate.speakerCount)-speaker script."
+                    : "A reusable host code will be created before opening this \(controller.selectedTemplate.speakerCount)-speaker script.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                if let error = recallSetupError ?? controller.errorMessage {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    if let error = recallSetupError ?? controller.errorMessage {
-                        Label(error, systemImage: "exclamationmark.triangle.fill")
-                            .font(.caption)
-                            .foregroundStyle(.red)
-                            .lineLimit(2)
-                    }
+                        .foregroundStyle(.red)
+                        .lineLimit(2)
                 }
-                Spacer()
-                Button {
-                    openHostedMeeting()
-                } label: {
-                    if controller.isBusy && controller.setupMode == .host {
-                        ProgressView()
-                            .controlSize(.small)
-                    } else {
-                        Label(
-                            "Host this transcript",
-                            systemImage: "arrow.right.circle.fill"
-                        )
-                    }
-                }
-                .buttonStyle(.bordered)
-                .fixedSize()
-                .disabled(controller.isBusy || controller.selectedTemplate.slideCues != nil || !controller.selectedTemplate.overlapTurnIndices.isEmpty)
-                Button("Host in Recall.ai") {
-                    do {
-                        try model.selectRecallMeeting(controller)
-                        showRecallMeeting = true
-                    } catch { recallSetupError = error.localizedDescription }
-                }
-                .buttonStyle(.borderedProminent)
-                .fixedSize()
-                .disabled(controller.isBusy)
             }
-        }
-        .padding(22)
-        .frame(minWidth: 540, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .task {
-            await model.loadVoicesIfNeeded()
-            controller.applyDefaultTemplateVoices()
-        }
-        .alert("Edit Speaker Name", isPresented: isEditingSpeakerName) {
-            TextField("Speaker name", text: $draftSpeakerName)
-            Button("Cancel", role: .cancel) {
-                editingSpeakerSlot = nil
+            Spacer()
+            Button {
+                openHostedMeeting()
+            } label: {
+                if controller.isBusy && controller.setupMode == .host {
+                    ProgressView()
+                        .controlSize(.small)
+                } else {
+                    Label(
+                        "Host this transcript",
+                        systemImage: "arrow.right.circle.fill"
+                    )
+                }
             }
-            Button("Save", action: saveSpeakerName)
-                .disabled(draftSpeakerName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        } message: {
-            Text("Replaces the placeholder throughout the script.")
+            .buttonStyle(.bordered)
+            .fixedSize()
+            .disabled(controller.isBusy || controller.selectedTemplate.slideCues != nil || !controller.selectedTemplate.overlapTurnIndices.isEmpty)
+            Button("Host in Recall.ai") {
+                do {
+                    try model.selectRecallMeeting(controller)
+                    showRecallMeeting = true
+                } catch { recallSetupError = error.localizedDescription }
+            }
+            .buttonStyle(.borderedProminent)
+            .fixedSize()
+            .disabled(controller.isBusy)
         }
     }
 
