@@ -303,7 +303,9 @@ Use `botspeaker recall screenshare-start BOT_ID` to present a bundled test card,
 add `--slide 1` through `--slide 8` to select a mock presentation slide, choose a deck with `--preset harbor-cycle|night-sky|gallery-after-hours|juniper-coffee`,
 and `botspeaker recall screenshare-stop BOT_ID` to stop sharing independently of
 speech or a running meeting plan. Use `botspeaker-cli` on Windows. These commands
-report Recall's API acceptance; confirm visibility in the meeting itself.
+report whether Recall accepted the request. Confirm that the slide appears in the meeting.
+
+If Zoom still shows the bot’s participant tile, ask the host to check **Host tools → Participant permissions → Share → Share screen**. When this switch is off, a regular participant bot cannot present. Once the host enables it, retry the same slide. The separate **Who can override sharing** setting can stay at **Host only** when nobody else is presenting.
 
 Use `botspeaker recall` (`botspeaker-cli recall` on Windows) to configure Recall,
 list/add/remove bots, schedule ElevenLabs speech, repeat/loop, and cancel jobs.

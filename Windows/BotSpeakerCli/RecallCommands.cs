@@ -39,8 +39,16 @@ public static class RecallCommands
                 goto case "remove";
             case "screenshare-stop":
             case "remove": maxArguments = 2; body["botId"] = Required(1, "Bot ID"); break;
+            case "meeting-start":
+                Allow("start-turn");
+                if (options.ContainsKey("start-turn")) {
+                    if (!int.TryParse(Option("start-turn"), out var startTurn) || startTurn < 1)
+                        throw new ArgumentException("--start-turn requires meeting-start and a positive turn number.");
+                    body["startTurn"] = startTurn;
+                }
+                maxArguments = 2; body["id"] = Required(1, "ID"); break;
             case "cancel": case "dispatch": case "wait":
-            case "meeting-start": case "meeting-stop": case "meeting-skip": case "meeting-status": case "meeting-wait":
+            case "meeting-stop": case "meeting-skip": case "meeting-status": case "meeting-wait":
                 maxArguments = 2; body["id"] = Required(1, "ID"); break;
             case "meeting-create":
                 Allow("file", "f", "include-host");

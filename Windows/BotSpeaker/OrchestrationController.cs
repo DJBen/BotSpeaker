@@ -589,7 +589,7 @@ public sealed partial class OrchestrationController : INotifyPropertyChanged
                 return;
             }
             if (room.String("scriptTemplateID") is string templateId
-                && OrchestratedMeetingTemplate.All.FirstOrDefault(template => template.Id == templateId) is { } template)
+                && OrchestratedMeetingTemplate.Library.FirstOrDefault(template => template.Id == templateId) is { } template)
             {
                 SelectTemplate(template);
             }

@@ -65,8 +65,8 @@ public sealed class AppModel : INotifyPropertyChanged
         get => recallHostActive;
         set { recallHostActive = value; Notify(nameof(IsLocalPlaybackLocked)); Notify(nameof(LocalPlaybackLockReason)); }
     }
-    public IRecallMeetingSpeech CreateLocalMeetingSpeech(Func<string, System.Text.Json.Nodes.JsonObject, Task<System.Text.Json.Nodes.JsonObject>> remote, CancellationToken token)
-        => new LocalMeetingSpeech(this, remote, token);
+    public IRecallMeetingSpeech CreateLocalMeetingSpeech(Func<string, System.Text.Json.Nodes.JsonObject, Task<System.Text.Json.Nodes.JsonObject>> remote, CancellationToken token, bool usesRecall = true)
+        => new LocalMeetingSpeech(this, remote, token, usesRecall);
     public bool IsLocalPlaybackLocked => IsRecallHostActive || IsRemoteControlled && (!IsHostingMeeting || IsHostedMeetingInProgress);
 
     public string? LocalPlaybackLockReason

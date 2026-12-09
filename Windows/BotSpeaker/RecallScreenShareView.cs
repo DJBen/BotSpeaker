@@ -101,7 +101,11 @@ public sealed class RecallScreenShareView : GroupBox
         var pending = busy || state is "starting" or "stopping";
         start.IsEnabled = !pending && (bot?.Status is "in_call_recording" or "in_call_not_recording");
         stop.IsEnabled = !pending && bot != null;
-        status.Text = share?["error"]?.GetValue<string>() ?? state.Replace('_', ' ');
+        status.Text = share?["error"]?.GetValue<string>() ?? state switch {
+            "start_accepted" => $"Recall accepted the share request for {bot!.Name}. " + (share?["hint"]?.GetValue<string>() ?? "Check the meeting to confirm the slide is visible."),
+            "stop_accepted" => "Stop request accepted.",
+            _ => state.Replace('_', ' ')
+        };
     }
     private async Task Request(string action)
     {

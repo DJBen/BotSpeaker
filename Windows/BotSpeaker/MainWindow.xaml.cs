@@ -484,7 +484,13 @@ public partial class MainWindow : Window
     {
         var templateItems = new List<ListBoxItem>();
         templateItems.Add(BuildSidebarHeader("Orchestrated meeting", isFirstScenario: true));
-        templateItems.AddRange(OrchestratedMeetingTemplate.All.Select(BuildOrchestratedMeetingItem));
+        templateItems.AddRange(OrchestratedMeetingTemplate.Library.Select(BuildOrchestratedMeetingItem));
+        templateItems.Add(new ListBoxItem
+        {
+            Content = new TextBlock { Text = "📥 Import Meeting Plan…", Margin = new Thickness(2, 3, 2, 3) },
+            Tag = ImportPlanTag,
+            ToolTip = "Add a JSON meeting plan to this library",
+        });
         foreach (var scenario in _model.BundledScriptGroups)
         {
             templateItems.Add(BuildSidebarHeader(scenario.Title, isFirstScenario: false));
@@ -611,10 +617,16 @@ public partial class MainWindow : Window
         if (_suppressUiEvents) return;
         if (TemplateList.SelectedItem is ListBoxItem { Tag: string id })
         {
+            if (id == ImportPlanTag)
+            {
+                TemplateList.SelectedItem = null;
+                ImportMeetingPlan();
+                return;
+            }
             if (id.StartsWith("orchestrated:", StringComparison.Ordinal))
             {
                 var templateId = id["orchestrated:".Length..];
-                var template = OrchestratedMeetingTemplate.All.FirstOrDefault(item => item.Id == templateId);
+                var template = OrchestratedMeetingTemplate.Library.FirstOrDefault(item => item.Id == templateId);
                 if (template is null) return;
                 if (_recallMeetingViews.TryGetValue(templateId, out var existingMeeting))
                 {
@@ -722,6 +734,54 @@ public partial class MainWindow : Window
         _showOrchestrationConfiguration = false;
         _showOrchestrationSession = false;
         UpdateAll();
+    }
+
+    /// <summary>Paired-computer hosting is sequential and cannot present slides, so those plans use Recall.</summary>
+    private static bool SupportsPairedHosting(OrchestratedMeetingTemplate template)
+        => !template.HasOverlap && !template.SlideCues.Any(cue => cue != null);
+
+    private const string ImportPlanTag = "import-meeting-plan";
+    private RecallBotManagementView? _botManagementView;
+
+    private void OnManageBotsClick(object sender, RoutedEventArgs e)
+    {
+        _botManagementView ??= new RecallBotManagementView(_model);
+        RecallHost.Content = _botManagementView;
+        _showRecall = true; _showSpeak = false; _showRemoteMode = false;
+        _showOrchestrationConfiguration = false; _showOrchestrationSession = false;
+        UpdateAll();
+    }
+
+    private void ImportMeetingPlan()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Import Meeting Plan", Filter = "Meeting plan (*.json)|*.json|All files (*.*)|*.*" };
+        if (dialog.ShowDialog(this) != true) { UpdateAll(); return; }
+        try
+        {
+            var template = MeetingPlanLibrary.Import(dialog.FileName);
+            if (!CanUseScriptLibrary || (_orchestration.IsHost && !HostCanChooseScript)) { UpdateAll(); return; }
+            _orchestration.SelectTemplate(template);
+            _showRemoteMode = false; _showSpeak = false; _showRecall = false;
+            _showOrchestrationSession = false; _showOrchestrationConfiguration = true;
+            UpdateAll();
+        }
+        catch (Exception error)
+        {
+            UpdateAll();
+            MessageBox.Show(this, error.Message, "Couldn’t Import Meeting Plan", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void OnExportPlanClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var json = MeetingPlanFile.Serialize(_orchestration.SelectedTemplate);
+            var dialog = new Microsoft.Win32.SaveFileDialog { Title = "Export Plan", FileName = "meeting-plan.json", Filter = "Meeting plan (*.json)|*.json" };
+            if (dialog.ShowDialog(this) != true) return;
+            System.IO.File.WriteAllText(dialog.FileName, json);
+        }
+        catch (Exception error) { MessageBox.Show(this, error.Message, "Couldn’t Export Plan", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 
     private void OnRecallClick(object sender, RoutedEventArgs e) { RecallHost.Content = _recallView; _showRecall = true; _showSpeak = false; _showRemoteMode = false; _showOrchestrationConfiguration = false; _showOrchestrationSession = false; UpdateAll(); }
@@ -997,7 +1057,14 @@ public partial class MainWindow : Window
         OrchestrationTemplateTitle.Text = _orchestration.SelectedTemplate.Title;
         OrchestrationScriptPreview.Text = _orchestration.ConfiguredScriptPreview;
         PrepareMeetingButton.Content = "Host this transcript";
-        PrepareMeetingButton.IsEnabled = !_orchestration.IsBusy && _orchestration.SelectedTemplate.SlideCues.Length == 0;
+        var template = _orchestration.SelectedTemplate;
+        bool hasSlides = template.SlideCues.Any(cue => cue != null);
+        PrepareMeetingButton.IsEnabled = !_orchestration.IsBusy && SupportsPairedHosting(template);
+        OrchestrationTemplateHint.Text = string.Join("\n", new[] {
+            hasSlides ? "Host in Recall.ai to present the scripted slides." : null,
+            template.HasOverlap ? "Includes simultaneous speech groups. Host in Recall.ai to play overlaps; paired-computer hosting is sequential." : null,
+        }.Where(line => line != null));
+        OrchestrationTemplateHint.Visibility = OrchestrationTemplateHint.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private string? ShowSpeakerNameDialog(string currentName)
@@ -1111,7 +1178,7 @@ public partial class MainWindow : Window
 
     private void SetMeetingEntryButtonsEnabled(bool isEnabled)
     {
-        PrepareMeetingButton.IsEnabled = isEnabled;
+        PrepareMeetingButton.IsEnabled = isEnabled && SupportsPairedHosting(_orchestration.SelectedTemplate);
         RemoteJoinButton.IsEnabled = isEnabled;
     }
 

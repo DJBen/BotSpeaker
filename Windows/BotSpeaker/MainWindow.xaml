@@ -88,6 +88,13 @@
                                     <TextBlock Text="Manage bots in your meeting" FontSize="10" Foreground="Gray" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Button>
+                            <Button HorizontalContentAlignment="Left" Padding="8,7" Margin="0,0,0,6"
+                                    Click="OnManageBotsClick" ToolTip="Unfinished Recall.ai bots across all meetings">
+                                <StackPanel>
+                                    <TextBlock Text="🧹 Manage Bots" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Unfinished bots across meetings" FontSize="10" Foreground="Gray" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Button>
                             <Button x:Name="RemoteModeButton" HorizontalContentAlignment="Left"
                                     Padding="8,7" Margin="0,0,0,6" Click="OnRemoteModeClick">
                                 <StackPanel>
@@ -268,7 +275,13 @@
                 </DockPanel>
 
                 <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                    <TextBlock x:Name="OrchestrationTemplateTitle" FontWeight="Bold"/>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Export Plan…" Padding="10,3"
+                                ToolTip="Save this script as a portable JSON meeting plan" Click="OnExportPlanClick"/>
+                        <TextBlock x:Name="OrchestrationTemplateTitle" FontWeight="Bold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock x:Name="OrchestrationTemplateHint" FontSize="11" Foreground="#FF2E6BD6"
+                               TextWrapping="Wrap" Margin="0,2,0,2" Visibility="Collapsed"/>
                     <TextBlock Text="Name the speakers and choose the ElevenLabs voice each paired client will use."
                                FontSize="11" Foreground="Gray" TextWrapping="Wrap"/>
                 </StackPanel>

@@ -27,7 +27,7 @@ The repository and its release downloads are public.
 
 ## Meeting workflows
 
-- **Recall.ai bots:** paste a meeting URL or Teams invitation, assign names and voices, prepare the conversation, and run it with individual speaker bots. On macOS, **Manage Bots** lists unfinished bots across meetings.
+- **Recall.ai bots:** paste a meeting URL or Teams invitation, assign names and voices, prepare the conversation, and run it with individual speaker bots. **Manage Bots** lists unfinished bots across meetings.
 - **Paired computers:** choose **Host Meeting**, pair attendees using the host code, prepare each speaker, and control turn handoffs from the host. Macs and Windows PCs can participate together.
 - **Local speech:** use **Speak**, a saved script, or the CLI to play text or recorded audio. On macOS, route speech directly to DirectMic; on Windows, use a virtual audio cable.
 
@@ -39,7 +39,7 @@ The repository and its release downloads are public.
 
 The built-in library includes short release and sprint checks, an API incident review, a performance-review 1:1, and the four-speaker **AI meeting assistant launch readiness** conversation. The launch review now has **21 turns**, with about **50% more spoken words** and utterances ranging from quick acknowledgments to extended explanations. Actual duration depends on the selected voices and speech model.
 
-On macOS, import and export reusable JSON meeting plans. Three longer five-speaker examples cover release readiness, incident recovery, and customer research, including simultaneous speech groups for Recall.ai. See the [meeting plan guide](docs/meeting-plans.md).
+On macOS and Windows, import and export reusable JSON meeting plans. Three longer five-speaker examples cover release readiness, incident recovery, and customer research, including simultaneous speech groups for Recall.ai. See the [meeting plan guide](docs/meeting-plans.md).
 
 - Every built-in meeting starts with a diverse cast of realistic names. Customize names and voices per meeting; your choices, including the Recall host name and host routing options, return after restarting the macOS app.
 - Choose speaker names and voices, preview scripts, and prepare audio before starting.
@@ -158,9 +158,9 @@ meeting. Paste the full Teams invitation, including its meeting ID
 and passcode, or enter a join URL. An existing key appears masked during
 onboarding; choose **Change** to replace it.
 
-On macOS, **Manage Bots** in the sidebar lists unfinished Recall bots across all meetings in the configured workspace and region. It includes bots stuck joining or waiting for admission, hides bots that have left, and lets you remove individual or selected bots without choosing a meeting. The list refreshes automatically every ten seconds.
+On macOS and Windows, **Manage Bots** in the sidebar lists unfinished Recall bots across all meetings in the configured workspace and region. It includes bots stuck joining or waiting for admission, hides bots that have left, and lets you remove individual or selected bots without choosing a meeting. The list refreshes automatically every ten seconds.
 
-On macOS, **Orchestrated meeting → Import Meeting Plan…** adds reusable JSON scripts to the sidebar. **Export Plan…** saves a script for editing or sharing. Three longer five-speaker samples include varied turn lengths and simultaneous speech groups through Recall.ai. See the [meeting plan format and examples](docs/meeting-plans.md).
+On macOS and Windows, **Import Meeting Plan…** under **Orchestrated meeting** adds reusable JSON scripts to the sidebar. **Export Plan…** saves a script for editing or sharing. Three longer five-speaker samples include varied turn lengths and simultaneous speech groups through Recall.ai. See the [meeting plan format and examples](docs/meeting-plans.md).
 
 For a scripted conversation, choose **Host in Recall.ai** on an orchestrated
 script, assign speaker names and voices, and choose **Arrange turns**. Admit
@@ -352,4 +352,4 @@ The script verifies matching app and CLI versions, publishes self-contained win-
 
 The macOS publisher also builds, signs, and attaches the `botspeaker` CLI binary with its checksum, signs the DMG with BotSpeaker's Sparkle EdDSA key, and attaches `appcast.xml` to the GitHub Release. The Sparkle private key is stored in the login Keychain under Sparkle's default account (`ed25519`); the key was rotated for 0.2.0, so 0.1.x installs must update manually; preserve or securely export this key before moving release production to another Mac. Sparkle fetches updates anonymously from GitHub Releases, which works because the repository and its release assets are public.
 
-On macOS, the local and Recall meeting screens keep a full turn preview visible during playback, with per-turn status and session history. After stopping, choose **Start here** beside any turn. Starting inside an overlap group begins with that turn and its following overlap partners. Earlier turns are not replayed. CLI `recall meeting-status PLAN_ID` returns the full `turns` preview and timestamped `history`; `meeting-start --start-turn N` uses the same one-based numbering. History is retained for the in-memory plan; Recall completion reflects estimated dispatch timing, not confirmed remote playback.
+On macOS and Windows, the local and Recall meeting screens keep a full turn preview visible during playback, with per-turn status and session history. After stopping, choose **Start here** beside any turn. Starting inside an overlap group begins with that turn and its following overlap partners. Earlier turns are not replayed. CLI `recall meeting-status PLAN_ID` returns the full `turns` preview and timestamped `history`; `meeting-start --start-turn N` uses the same one-based numbering. History is retained for the in-memory plan; Recall completion reflects estimated dispatch timing, not confirmed remote playback.

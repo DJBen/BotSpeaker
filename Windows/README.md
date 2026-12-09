@@ -24,6 +24,16 @@ Core features shared with the macOS app, plus Windows-specific controls:
   with the same core commands as the macOS CLI.
 - Recall.ai bot control, including invitation/passcode input, scoped bulk removal,
   prepared speech, job waits, and JSON meeting plans through the Windows CLI
+- **Host in Recall.ai** for orchestrated scripts: choose **Play locally** for any
+  number of speakers (all-local playback needs no Recall setup), edit turns
+  including simultaneous-speech overlap groups, follow a turn preview with
+  per-turn status and history, restart with **Start here**, and optionally save
+  a `gt_final.json` ground-truth artifact
+- **Manage Bots** lists unfinished Recall bots across every meeting and removes
+  individual or selected bots; bots that already left an ended meeting count as removed
+- Import and export portable JSON meeting plans (see [meeting plans](../docs/meeting-plans.md));
+  the library includes the five-person release, incident, and customer-research
+  plans plus the short five- and four-person checks
 - Ad hoc speech from the host: while paired in Remote Mode, the PC plays text
   the host sends (`botspeaker-cli speak --target "This PC" --wait "Hello"`,
   including `--loop` and `--repeat N`) and reports completion, failure, or

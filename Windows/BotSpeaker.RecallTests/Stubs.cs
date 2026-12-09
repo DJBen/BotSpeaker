@@ -1,7 +1,7 @@
 // Deterministic substitutes for OS credentials, paid synthesis, and MP3 duration.
 namespace BotSpeaker
 {
-    public sealed class AppException(string message) : Exception(message);
+    public class AppException(string message, int? statusCode = null) : Exception(message) { public int? StatusCode { get; } = statusCode; }
     public sealed class AppModel { public string VoiceId => "voice"; public string ModelId => "model";
         public IRecallMeetingSpeech CreateLocalMeetingSpeech(Func<string, System.Text.Json.Nodes.JsonObject, Task<System.Text.Json.Nodes.JsonObject>> request, CancellationToken token)
             => throw new AppException("Test requires injected local speech."); }

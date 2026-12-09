@@ -2,6 +2,8 @@
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
   <ItemGroup><Compile Include="../BotSpeaker/OrchestratedMeetingTemplate.cs" Link="OrchestratedMeetingTemplate.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../BotSpeaker/RecallTurnRunner.cs" Link="RecallTurnRunner.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../BotSpeaker/MeetingPlanFile.cs" Link="MeetingPlanFile.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../BotSpeaker/MeetingGroundTruth.cs" Link="MeetingGroundTruth.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../BotSpeaker/RecallRunManager.cs" Link="RecallRunManager.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../BotSpeakerCli/RecallCommands.cs" Link="RecallCommands.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../BotSpeaker/SlideImage.cs" Link="SlideImage.cs" /></ItemGroup>
@@ -10,5 +12,5 @@
   <ItemGroup><EmbeddedResource Include="../BotSpeaker/recall-test-screen.jpg" LogicalName="BotSpeaker.recall-test-screen.jpg" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../macOS/BotSpeaker/recall-slide-decks.json" LogicalName="BotSpeaker.recall-slide-decks.json" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../macOS/BotSpeaker/recall-slide-*.jpg" LogicalName="BotSpeaker.%(Filename)%(Extension)" /></ItemGroup>
-  <ItemGroup><EmbeddedResource Include="../../macOS/BotSpeaker/MeetingPlans/present-*.json;../../macOS/BotSpeaker/MeetingPlans/library-open-house.json" LogicalName="BotSpeaker.%(Filename)%(Extension)" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../macOS/BotSpeaker/MeetingPlans/*.json" LogicalName="BotSpeaker.%(Filename)%(Extension)" /></ItemGroup>
 </Project>

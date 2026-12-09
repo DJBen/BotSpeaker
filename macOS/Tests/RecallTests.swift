@@ -33,6 +33,7 @@ final class MockHTTP: URLProtocol, @unchecked Sendable {
     static var botStatuses: [String: String] = [:]
     static var screenRequests: [URLRequest] = []
     static var screenBodies: [Data] = []
+    static var screenPlatform = "zoom"
     static var rejectScreen = false
     static var holdScreen = false
     static var heldScreenResponse: (() -> Void)?
@@ -58,7 +59,7 @@ final class MockHTTP: URLProtocol, @unchecked Sendable {
             }
             Self.screenBodies.append(data)
             status = Self.rejectScreen ? 403 : request.httpMethod == "DELETE" ? 204 : 200
-            body = [:]
+            body = ["meeting_url": ["platform": Self.screenPlatform]]
         } else if path.hasSuffix("/leave_call/"), Self.rejectedLeaves.contains(where: path.contains) {
             status = 400; body = ["code": "cannot_command_completed_bot"]
         } else if let id = Self.botStatuses.keys.first(where: { path.hasSuffix("/bot/\($0)/") }) {
@@ -150,11 +151,14 @@ final class MockHTTP: URLProtocol, @unchecked Sendable {
 
         let screen = try await request("screenshare-start", ["botId": MockHTTP.bot.uppercased()])
         precondition((screen["screenshare"] as? [String: Any])?["state"] as? String == "start_accepted")
+        precondition((screen["screenshare"] as? [String: Any])?["hint"] as? String != nil)
+        MockHTTP.screenPlatform = "google_meet"
         let start = MockHTTP.screenRequests.last!
         let payload = try JSONSerialization.jsonObject(with: MockHTTP.screenBodies.last!) as! [String: Any]
         precondition(start.httpMethod == "POST" && start.url!.path(percentEncoded: true).hasSuffix("/\(MockHTTP.bot)/output_screenshare/"))
         precondition(payload["kind"] as? String == "jpeg" && Data(base64Encoded: payload["b64_data"] as! String) == image)
-        _ = try await request("screenshare-image", ["botId": MockHTTP.bot, "jpeg": image.base64EncodedString()])
+        let customShare = try await request("screenshare-image", ["botId": MockHTTP.bot, "jpeg": image.base64EncodedString()])
+        precondition((customShare["screenshare"] as? [String: Any])?["hint"] == nil)
         let custom = try JSONSerialization.jsonObject(with: MockHTTP.screenBodies.last!) as! [String: String]
         precondition(custom == ["kind": "jpeg", "b64_data": image.base64EncodedString()])
         precondition(RecallController.slideDecks.count == 4)

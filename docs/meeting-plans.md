@@ -1,6 +1,6 @@
-# Reusable meeting plans on macOS
+# Reusable meeting plans
 
-In the sidebar, choose **Orchestrated meeting → Import Meeting Plan…** and select a JSON file. The app validates the complete file before saving it to your local library. Imported plans remain available after restarting the app. Select a plan to preview its transcript and choose names and ElevenLabs voices. **Export Plan…** saves a portable copy of the script, roles, and overlap settings; runtime voice selections, names, meeting links, and bot IDs are not included.
+In the sidebar, choose **Import Meeting Plan…** under **Orchestrated meeting** (macOS and Windows) and select a JSON file. The app validates the complete file before saving it to your local library. Imported plans remain available after restarting the app. Select a plan to preview its transcript and choose names and ElevenLabs voices. **Export Plan…** saves a portable copy of the script, roles, and overlap settings; runtime voice selections, names, meeting links, and bot IDs are not included.
 
 The three longer bundled scripts are also editable JSON examples in `macOS/BotSpeaker/MeetingPlans`:
 
@@ -40,11 +40,11 @@ Paired-machine hosting remains sequential and is disabled for a template with ov
 
 ## Existing CLI plans
 
-CLI `recall meeting-create --file` plans use `botId`, `voice`, and `text` per turn and refer to bots already in a call. They are a separate runtime format, not portable library files. The macOS runner now also accepts optional `overlapWithPrevious` on CLI turns. Use the portable format above for sidebar import; choose live speakers through the UI afterward. Windows is unchanged by this macOS UI feature.
+CLI `recall meeting-create --file` plans use `botId`, `voice`, and `text` per turn and refer to bots already in a call. They are a separate runtime format, not portable library files. The macOS and Windows runners also accept optional `overlapWithPrevious` on CLI turns. Use the portable format above for sidebar import; choose live speakers through the UI afterward.
 
 ## Meetings with automatic slides
 
-Choose **Harbor Cycle pilot review**, **Night Sky observing weekend**, **Gallery After Hours curator review**, or **Juniper Coffee seasonal blend selection**, then **Host in Recall.ai**. Each meeting pairs two speakers with eight slides. In **Arrange turns**, choose a slide for a turn or leave **Keep current slide** selected. On macOS, open **Edit turns** to see the picker.
+Choose **Harbor Cycle pilot review**, **Night Sky observing weekend**, **Gallery After Hours curator review**, or **Juniper Coffee seasonal blend selection**, then **Host in Recall.ai**. Each meeting pairs two speakers with eight slides. In **Arrange turns**, choose a slide for a turn or leave **Keep current slide** selected. Open **Edit turns** to see the picker.
 
 Both desktop apps and their CLIs accept an optional cue on a spoken turn. The following runtime plan shows the JSON shape. Replace the bot UUID and voice ID before use.
 
@@ -61,7 +61,7 @@ Both desktop apps and their CLIs accept an optional cue on a spoken turn. The fo
 }
 ```
 
-Run `botspeaker recall meeting-create --file plan.json`, then `botspeaker recall meeting-start MEETING_ID --wait` using the ID returned by the first command. On Windows, use the executable name `botspeaker-cli`. The first remote speaker in script order presents throughout. Each cue waits for Recall to accept the new image before dispatching speech. Turns without cues keep the current image. The last slide stays up until the bot leaves or you stop its screen share. With macOS overlapping turns, put the cue on the first turn of the group. Starting partway through a macOS plan restores the most recent cue.
+Run `botspeaker recall meeting-create --file plan.json`, then `botspeaker recall meeting-start MEETING_ID --wait` using the ID returned by the first command. On Windows, use the executable name `botspeaker-cli`. The first remote speaker in script order presents throughout. Each cue waits for Recall to accept the new image before dispatching speech. Turns without cues keep the current image. The last slide stays up until the bot leaves or you stop its screen share. With overlapping turns, put the cue on the first turn of the group. Starting partway through a plan restores the most recent cue.
 
 The four portable plans in `macOS/BotSpeaker/MeetingPlans/present-*.json` use the same cue format. For example, convert Night Sky to a CLI runtime plan after setting the two bot IDs and voice IDs in your shell:
 

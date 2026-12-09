@@ -71,7 +71,7 @@ the repeat counter or adjacent Loop toggle to repeat it. `status` returns local
 configuration and speech jobs. The GUI refreshes bots every 10 seconds while its meeting controls are open,
 and supports manual refresh. Overlapping requests are skipped. Bots must be admitted from the
 meeting lobby where required. `remove` asks the bot to leave and cancels its local
-pending speech jobs. On macOS, if Recall rejects the request because the bot has
+pending speech jobs. If Recall rejects the request because the bot has
 already left an ended meeting, removal succeeds. It does not delete recordings or
 meeting history.
 
@@ -291,7 +291,7 @@ window still leaves the menu-bar app running.
 Standalone Recall bots and bots supplied to CLI plans remain joined until removed;
 quit cancels their pending local jobs. Plans and jobs are not restored after exit.
 
-### Include this computer and export ground truth (macOS)
+### Include this computer and export ground truth
 
 In **Host in Recall.ai**, enter the meeting invitation, then select **Play locally**
 for each speaker that should use this computer. You can select none, one, several,
@@ -309,7 +309,12 @@ Local speaker assignments are saved per meeting plan. Existing speaker-1
 host selections and host names migrate automatically. To change assignments after
 inviting bots, remove the bots and choose **Change meeting**.
 
+On Windows, assignments made with the former **Include this computer as speaker 1**
+option are not migrated; select **Play locally** again.
+
 Local turns use the audio destination selected in Settings, including DirectMic.
+On Windows, select **CABLE Input** in BotSpeaker and **CABLE Output** as the meeting
+microphone; overlapping local speakers mix on that output.
 There is no separate per-meeting audio destination override.
 Route that virtual device into the meeting microphone and unmute the host. All
 clips prepare before any turn plays. Overlapping local speakers require a virtual
@@ -320,7 +325,8 @@ alternating speaker 1 with other attendees.
 
 Enable **Produce ground truth after the meeting** to save a `gt_final.json`
 automatically after successful completion. **Reveal ground truth artifact** opens
-its location under `~/Library/Application Support/BotSpeaker/GroundTruth/<run UUID>/`.
+its location under `~/Library/Application Support/BotSpeaker/GroundTruth/<run UUID>/`
+(`%APPDATA%\BotSpeaker\GroundTruth\<run UUID>\` on Windows).
 The `gt_final_v1` payload contains the meeting ID, roster, stable seat-based speaker
 keys, `recorder` flag for each local speaker, scripted text (without bracketed
 voice directions), and millisecond turn intervals. Duplicate display names retain distinct speaker keys.
@@ -334,9 +340,9 @@ with the target recording and verify spoken text before using this artifact for
 attribution scoring. The meeting ID is the conferencing ID, not an external
 recorder's internal meeting UUID; update it to that UUID when importing if needed.
 
-## Windows 0.5.11 host participation
+## Windows host participation
 
-Enable **Include this computer as speaker 1**, enter your meeting display name, and choose speaker 1’s voice. An N-person script invites N−1 Recall bots. Set BotSpeaker output to **CABLE Input**, system default recording device and meeting microphone to **CABLE Output**, then unmute the host. Leave the meeting speaker on your headphones or speakers.
+In **Host in Recall.ai**, select **Play locally** for each speaker that should use this PC (see above). An N-person script with one local speaker invites N−1 Recall bots. Set BotSpeaker output to **CABLE Input**, system default recording device and meeting microphone to **CABLE Output**, then unmute the host. Leave the meeting speaker on your headphones or speakers.
 
 Both app and CLI meeting plans support automatic slide changes. See [scripted slide cues and the four deck meetings](meeting-plans.md#meetings-with-automatic-slides).
 

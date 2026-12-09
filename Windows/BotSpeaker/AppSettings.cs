@@ -18,6 +18,8 @@ public sealed class AppSettings
     public string OrchestrationSessionPairingCode { get; set; } = "";
     public string OrchestrationSessionMode { get; set; } = "";
     public Dictionary<string, List<OrchestratedSpeakerPreference>> OrchestratedMeetingSpeakers { get; set; } = [];
+    /// <summary>Zero-based speaker seats that play on this PC in Host in Recall.ai, per meeting template.</summary>
+    public Dictionary<string, List<int>> RecallLocalSpeakers { get; set; } = [];
     public string LastPlayableScriptId { get; set; } = "";
     /// <summary>Preferred loopback port for the control API; 0 means the default (47311).</summary>
     public int ControlPort { get; set; }

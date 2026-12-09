@@ -1,9 +1,10 @@
+using System.IO;
 using System.Text.RegularExpressions;
 using System.Text.Json.Nodes;
 
 namespace BotSpeaker;
 
-public sealed record OrchestratedScriptTurn(int SpeakerIndex, string Text, MeetingSlide? SlideCue = null);
+public sealed record OrchestratedScriptTurn(int SpeakerIndex, string Text, MeetingSlide? SlideCue = null, bool OverlapWithPrevious = false);
 
 public sealed class OrchestratedSpeakerConfiguration
 {
@@ -30,10 +31,20 @@ public sealed record OrchestratedMeetingTemplate(
         "meeting-assistant-launch-readiness" => ["Daniel Kim", "Amara Okafor", "Rafael Costa", "Priya Shah"],
         "api-latency-incident-review" => ["Omar Haddad", "Mei Chen", "Gabriel Santos"],
         "performance-review-one-on-one" => ["Sofia Martinez", "Arjun Patel"],
-        _ => ["Aisha Rahman", "Daniel Kim", "Sofia Martinez", "Omar Haddad", "Mei Chen", "Gabriel Santos", "Priya Shah", "Kwame Mensah", "Elena Petrova", "Lucas Oliveira", "Hana Suzuki", "Noah Williams", "Nadia Ali", "David Chen", "Clara Dubois"]
+        "five-person-release-check" => ["Aisha Rahman", "Lucas Oliveira", "Hana Suzuki", "Kwame Mensah", "Elena Petrova"],
+        "four-person-sprint-check" => ["Fatima Hassan", "Diego Rivera", "Ji-woo Park", "Noah Williams"],
+        "release-deep-dive" => ["Maya Thompson", "Ethan Nguyen", "Isabella Rossi", "Yusuf Ahmed", "Zoe Mensah"],
+        "incident-workshop" => ["Leila Mansour", "Carlos Mendes", "Anika Rao", "David Chen", "Grace Nwosu"],
+        "customer-research" => ["Nadia Ali", "Mateo Garcia", "Yuna Sato", "Samuel Okoro", "Clara Dubois"],
+        _ => FallbackNames.Take(SpeakerCount).ToArray()
     };
+    private static readonly string[] FallbackNames = ["Aisha Rahman", "Daniel Kim", "Sofia Martinez", "Omar Haddad", "Mei Chen", "Gabriel Santos", "Priya Shah", "Kwame Mensah", "Elena Petrova", "Lucas Oliveira", "Hana Suzuki", "Noah Williams", "Nadia Ali", "David Chen", "Clara Dubois"];
 
     public MeetingSlide?[] SlideCues { get; init; } = [];
+    /// <summary>Zero-based turns that start together with the previous turn (simultaneous speech).</summary>
+    public int[] OverlapTurnIndices { get; init; } = [];
+    public bool HasOverlap => OverlapTurnIndices.Length > 0;
+    public bool IsImported { get; init; }
     public int SpeakerCount => SpeakerRoles.Count;
     public int TurnCount => ParseTurns(Text).Count;
 
@@ -59,11 +70,87 @@ public sealed record OrchestratedMeetingTemplate(
                     $"Paragraph {index + 1} must start with {{{{speaker_1}}}} through " +
                     $"{{{{speaker_{SpeakerCount}}}}} followed by a colon.");
             }
-            result.Add(new OrchestratedScriptTurn(oneBasedSpeaker - 1, match.Groups[2].Value.Trim(), SlideCues.ElementAtOrDefault(index)));
+            result.Add(new OrchestratedScriptTurn(oneBasedSpeaker - 1, match.Groups[2].Value.Trim(), SlideCues.ElementAtOrDefault(index), OverlapTurnIndices.Contains(index)));
         }
         if (result.Count == 0) throw new AppException("The orchestrated meeting script is empty.");
         return result;
     }
+
+    public static readonly OrchestratedMeetingTemplate QuickFivePerson = new(
+        "five-person-release-check",
+        "Five-person release check",
+        "5 speakers · short turns",
+        ["Host", "Engineering", "Design", "Quality", "Support"],
+        ["female", "male", "female", "male", "female"],
+        """
+        {{speaker_1}}: Let's do a quick release check. {{speaker_2}}, is the build ready?
+
+        {{speaker_2}}: Yes. The retry fix is merged, and the build is green.
+
+        {{speaker_1}}: Great. {{speaker_3}}, any design concerns?
+
+        {{speaker_3}}: Just one. The empty screen needs a clearer next step.
+
+        {{speaker_1}}: Can we fix that today?
+
+        {{speaker_3}}: Yes. I'll send the revised copy before lunch.
+
+        {{speaker_1}}: Thanks. {{speaker_4}}, how did testing go?
+
+        {{speaker_4}}: Desktop passed. I'm checking mobile sign-in this morning.
+
+        {{speaker_1}}: Please flag any blockers by two. {{speaker_5}}, is support ready?
+
+        {{speaker_5}}: The help article is ready. I still need the final screenshots.
+
+        {{speaker_1}}: {{speaker_2}}, can you send those after the copy lands?
+
+        {{speaker_2}}: Absolutely. I'll capture them from the release build.
+
+        {{speaker_1}}: Any reason to delay the pilot?
+
+        {{speaker_4}}: Only if mobile sign-in fails. I'll report back by two.
+
+        {{speaker_1}}: Good. We'll launch after that check passes. Thanks, everyone.
+        """);
+
+    public static readonly OrchestratedMeetingTemplate QuickFourPerson = new(
+        "four-person-sprint-check",
+        "Four-person sprint check",
+        "4 speakers · short turns",
+        ["Host", "Engineering", "Design", "Support"],
+        ["female", "male", "female", "male"],
+        """
+        {{speaker_1}}: Let's pick today's priorities. {{speaker_2}}, what's blocking us?
+
+        {{speaker_2}}: Search is slow on large accounts. I have a fix ready.
+
+        {{speaker_1}}: What needs to happen before it ships?
+
+        {{speaker_2}}: A load test and one review. Both should finish today.
+
+        {{speaker_1}}: Thanks. {{speaker_3}}, how is the onboarding update?
+
+        {{speaker_3}}: The prototype is ready. Two users will try it this afternoon.
+
+        {{speaker_1}}: Which part are we testing?
+
+        {{speaker_3}}: Whether people can invite a teammate without help.
+
+        {{speaker_1}}: {{speaker_4}}, what are customers asking for?
+
+        {{speaker_4}}: Clearer invite errors. Expired links look like broken accounts.
+
+        {{speaker_1}}: Let's include that in the prototype.
+
+        {{speaker_3}}: Agreed. I'll add an expired-link screen before the sessions.
+
+        {{speaker_1}}: Anything else we need today?
+
+        {{speaker_4}}: A short update when the search fix ships. I'll notify affected customers.
+
+        {{speaker_1}}: Perfect. Search first, onboarding feedback next. We'll check in tomorrow.
+        """);
 
     public static readonly OrchestratedMeetingTemplate LaunchReadiness = new(
         "meeting-assistant-launch-readiness",
@@ -180,7 +267,12 @@ public sealed record OrchestratedMeetingTemplate(
         """);
 
     public static readonly IReadOnlyList<OrchestratedMeetingTemplate> All =
-        [LaunchReadiness, ApiIncidentReview, PerformanceReviewOneOnOne, ReadPlan("library-open-house", "30 turns"), .. PresentationPlans()];
+        [QuickFivePerson, QuickFourPerson, LaunchReadiness, ApiIncidentReview, PerformanceReviewOneOnOne,
+         ReadPlan("library-open-house", "30 turns"), ReadPlan("release-deep-dive"), ReadPlan("incident-workshop"),
+         ReadPlan("customer-research"), .. PresentationPlans()];
+
+    /// <summary>Bundled templates followed by plans imported into the local library.</summary>
+    public static IReadOnlyList<OrchestratedMeetingTemplate> Library => [.. All, .. MeetingPlanLibrary.Imported];
 
     private static IEnumerable<OrchestratedMeetingTemplate> PresentationPlans()
     {
@@ -189,17 +281,12 @@ public sealed record OrchestratedMeetingTemplate(
         }
     }
 
-    private static OrchestratedMeetingTemplate ReadPlan(string id, string detail)
+    private static OrchestratedMeetingTemplate ReadPlan(string id, string? detail = null)
     {
         using var stream = typeof(OrchestratedMeetingTemplate).Assembly.GetManifestResourceStream($"BotSpeaker.{id}.json")
             ?? throw new InvalidOperationException($"Missing meeting plan {id}.");
-        var plan = JsonNode.Parse(stream)!;
-        var turns = plan["turns"]!.AsArray();
-        var roles = plan["speakers"]!.AsArray().Select(s => s!["role"]!.GetValue<string>()).ToArray();
-        var paragraphs = turns.Select(t => "{{speaker_" + t!["speaker"] + "}}: " + t["text"]);
-        return new(id, plan["title"]!.GetValue<string>(), $"{roles.Length} speakers · {detail}",
-            roles, roles.Select(_ => "").ToArray(), string.Join("\n\n", paragraphs)) {
-            SlideCues = turns.Select(t => MeetingSlide.Read(t!["slideCue"])).ToArray()
-        };
+        using var reader = new StreamReader(stream);
+        var template = MeetingPlanFile.Parse(reader.ReadToEnd(), id);
+        return detail == null ? template : template with { Detail = $"{template.SpeakerCount} speakers · {detail}" };
     }
 }

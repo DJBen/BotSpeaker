@@ -86,8 +86,11 @@ final class RecallController {
             defer { screenRequests.remove(identity) }
             screenshares[identity] = ["botId": bot, "region": requestRegion, "state": starting ? "starting" : "stopping"]
             do {
-                _ = try await send(starting ? "POST" : "DELETE", "bot/\(bot)/output_screenshare/", body: payload, key: requestKey, region: requestRegion)
-                let share: [String: Any] = ["botId": bot, "region": requestRegion, "state": starting ? "start_accepted" : "stop_accepted", "updatedAt": ISO8601DateFormatter().string(from: Date())]
+                let response = try await send(starting ? "POST" : "DELETE", "bot/\(bot)/output_screenshare/", body: payload, key: requestKey, region: requestRegion)
+                var share: [String: Any] = ["botId": bot, "region": requestRegion, "state": starting ? "start_accepted" : "stop_accepted", "updatedAt": ISO8601DateFormatter().string(from: Date())]
+                if starting, (response["meeting_url"] as? [String: Any])?["platform"] as? String == "zoom" {
+                    share["hint"] = "Check Zoom for the slide. If it is missing, ask the host to check Host tools → Participant permissions → Share → Share screen, then retry."
+                }
                 screenshares[identity] = share
                 return ["ok": true, "screenshare": share]
             } catch {

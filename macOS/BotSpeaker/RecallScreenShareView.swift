@@ -98,7 +98,9 @@ struct RecallScreenShareView: View {
         case "starting": return "Sending slide to \(target.name)…"
         case "stopping": return "Stopping screen share…"
         case "stop_accepted": return "Stop request accepted."
-        case "start_accepted": return "Slide sent to \(target.name). Check the meeting to confirm it is visible."
+        case "start_accepted":
+            let next = model.recall.screenShare(target.id)?["hint"] as? String ?? "Check the meeting to confirm the slide is visible."
+            return "Recall accepted the share request for \(target.name). \(next)"
         default: return nil
         }
     }

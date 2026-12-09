@@ -44,6 +44,8 @@ public sealed class RecallController
         return stream == null ? [] : System.Text.Json.JsonSerializer.Deserialize<SlideDeck[]>(stream,
             new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
     }
+    /// <summary>Statuses of bots that are no longer in their call and reject leave_call.</summary>
+    public static readonly HashSet<string> DepartedStatuses = ["call_ended", "done", "fatal", "analysis_done", "analysis_failed", "media_expired", "recording_done"];
     public static readonly string[] Regions = ["us-east-1", "us-west-2", "eu-central-1", "ap-northeast-1"];
     private string RegionPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BotSpeaker", "recall-region.txt");
     public string Region { get; private set; } = "us-east-1";
@@ -106,8 +108,10 @@ public sealed class RecallController
                 screenRequests.Add(identity);
                 screenshares[identity] = new() { ["botId"] = screenBot, ["region"] = screenRegion, ["state"] = starting ? "starting" : "stopping" };
                 try {
-                    await SendAsync(starting ? "POST" : "DELETE", $"bot/{screenBot}/output_screenshare/", payload, default, screenKey, screenRegion);
+                    var screenResponse = await SendAsync(starting ? "POST" : "DELETE", $"bot/{screenBot}/output_screenshare/", payload, default, screenKey, screenRegion);
                     var share = new JsonObject { ["botId"] = screenBot, ["region"] = screenRegion, ["state"] = starting ? "start_accepted" : "stop_accepted", ["updatedAt"] = DateTimeOffset.UtcNow.ToString("O") };
+                    if (starting && (screenResponse["meeting_url"] as JsonObject)?["platform"]?.GetValue<string>() == "zoom")
+                        share["hint"] = "Check Zoom for the slide. If it is missing, ask the host to check Host tools → Participant permissions → Share → Share screen, then retry.";
                     screenshares[identity] = share;
                     return new() { ["ok"] = true, ["screenshare"] = share.DeepClone() };
                 }
@@ -149,9 +153,12 @@ public sealed class RecallController
                     {
                         var uri = new Uri(next);
                         if (uri.Scheme != "https" || uri.Host != $"{Region}.recall.ai" || !uri.AbsolutePath.StartsWith("/api/v1/bot/")) throw new AppException("Unexpected Recall pagination URL.");
-                        path = uri.PathAndQuery[8..];
+                        // Preserve the endpoint slash and escaped cursor when following Recall pagination.
+                        path = uri.GetComponents(UriComponents.PathAndQuery, UriFormat.UriEscaped)[8..];
                     }
                 }
+                if (body["activeOnly"]?.GetValue<bool>() == true)
+                    results = new JsonArray(results.Where(bot => !DepartedStatuses.Contains(bot?["status"]?.GetValue<string>() ?? "unknown")).Select(bot => bot!.DeepClone()).ToArray());
                 return new JsonObject { ["ok"] = true, ["bots"] = results };
             case "add":
             {
@@ -177,7 +184,11 @@ public sealed class RecallController
                 try {
                     await meetings.StopForBotsAsync([botId]);
                     foreach (var job in jobs.Values.Where(j => j.State["botId"]!.GetValue<string>() == botId)) job.Cancel.Cancel();
-                    await SendAsync("POST", $"bot/{botId}/leave_call/", new());
+                    try { await SendAsync("POST", $"bot/{botId}/leave_call/", new()); }
+                    catch (RecallHttpException) {
+                        // Bots from ended meetings have already left; only a bot still in its call blocks removal.
+                        if (!await HasLeftCallAsync(botId)) throw;
+                    }
                     screenshares.Remove(Region + ":" + botId);
                     return new JsonObject { ["ok"] = true };
                 } finally { screenRequests.Remove(identity); }
@@ -187,7 +198,7 @@ public sealed class RecallController
                 var listed = await HandleAsync("list", new() { ["meetingId"] = meetingId });
                 var removed = new JsonArray();
                 var failures = new JsonArray();
-                foreach (var bot in listed["bots"]!.AsArray().Where(bot => bot?["status"]?.GetValue<string>() is not ("done" or "fatal")))
+                foreach (var bot in listed["bots"]!.AsArray().Where(bot => !DepartedStatuses.Contains(bot?["status"]?.GetValue<string>() ?? "")))
                 {
                     var removeId = bot!["id"]!.GetValue<string>();
                     try { await HandleAsync("remove", new() { ["botId"] = removeId }); removed.Add(removeId); }
@@ -291,6 +302,7 @@ public sealed class RecallController
                 await SendAsync("POST", $"bot/{bot}/output_audio/", new JsonObject { ["kind"] = "mp3", ["b64_data"] = data }, token, recallKey, recallRegion);
                 var accepted = DateTimeOffset.UtcNow;
                 state["acceptedAt"] = accepted.ToString("O");
+                state["acceptedAtEpoch"] = accepted.ToUnixTimeMilliseconds() / 1000.0;
                 // Prepared meeting turns have no artificial pause. Keep the
                 // conservative guard for standalone clip/repeat requests.
                 var waitSeconds = duration + (start is null ? 2 : 0) + gap;
@@ -381,6 +393,11 @@ public sealed class RecallController
         ["meeting_id"] = (bot["meeting_url"] as JsonObject)?["meeting_id"]?.DeepClone() ?? (bot["meeting_url"] as JsonObject)?["business_meeting_id"]?.DeepClone() ?? (bot["meeting_url"] as JsonObject)?["thread_id"]?.DeepClone() ?? (bot["meeting_url"] is JsonValue url ? JsonValue.Create(MeetingId(url.GetValue<string>())) : null),
         ["join_at"] = bot["join_at"]?.DeepClone()
     };
+    private async Task<bool> HasLeftCallAsync(string bot)
+    {
+        try { return DepartedStatuses.Contains(Summary(await SendAsync("GET", $"bot/{bot}/"))["status"]?.GetValue<string>() ?? ""); }
+        catch (Exception) { return false; }
+    }
     private static string Required(JsonObject body, string name) => body[name]?.GetValue<string>()?.Trim() is { Length: > 0 } value ? value : throw new AppException($"{name} is required.");
     private static string BotId(JsonObject body) => Guid.TryParse(Required(body, "botId"), out var id) ? id.ToString() : throw new AppException("Use a Recall bot UUID.");
     private async Task<JsonObject> SendAsync(string method, string path, JsonObject? body = null, CancellationToken token = default, string? key = null, string? region = null)
@@ -390,8 +407,11 @@ public sealed class RecallController
         request.Headers.Add("Authorization", "Token " + key);
         if (body != null) request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
         using var response = await http.SendAsync(request, token);
-        if (!response.IsSuccessStatusCode) throw new AppException($"Recall returned HTTP {(int)response.StatusCode}. Check the key, region, bot status, and account limits.");
+        if (!response.IsSuccessStatusCode) throw new RecallHttpException((int)response.StatusCode);
         var content = await response.Content.ReadAsStringAsync(token);
         return string.IsNullOrWhiteSpace(content) ? new() : JsonNode.Parse(content)?.AsObject() ?? new();
     }
 }
+
+public sealed class RecallHttpException(int statusCode)
+    : AppException($"Recall returned HTTP {statusCode}. Check the key, region, bot status, and account limits.", statusCode);

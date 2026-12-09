@@ -24,12 +24,12 @@ static partial class Cli
           prepare BOT_ID TEXT [--voice ID] [--file PATH] [--wait]
           dispatch JOB_ID [--wait]                   play a prepared clip
           wait JOB_ID [--timeout SECONDS]            wait for dispatch completion
-          meeting-create --file PLAN.json|- [--include-host] (turns accept slideCue with preset and slide)
+          meeting-create --file PLAN.json|- [--include-host] (turns accept slideCue and overlapWithPrevious)
             --include-host makes the first turn's speaker this PC for all their turns.
             Host participation: use botId "local" for this PC; invite N-1 bots for N speakers.
-          meeting-start PLAN_ID [--wait]             prepare all turns, then play
-          meeting-status PLAN_ID                    inspect progress
-          meeting-skip PLAN_ID                       skip the current turn
+          meeting-start PLAN_ID [--start-turn N] [--wait]  prepare turns N onward, then play
+          meeting-status PLAN_ID                    inspect progress, turn preview, and history
+          meeting-skip PLAN_ID                       skip the current turn or overlap group
           meeting-stop PLAN_ID                       stop and cancel pending turns
           meeting-wait PLAN_ID [--timeout SECONDS]   wait for the plan to finish
         speak, prepare, dispatch, and meeting-start accept --wait and --timeout.

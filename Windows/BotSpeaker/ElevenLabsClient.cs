@@ -8,7 +8,7 @@ using System.Text.Json.Serialization;
 
 namespace BotSpeaker;
 
-public sealed class AppException(string message, int? statusCode = null) : Exception(message)
+public class AppException(string message, int? statusCode = null) : Exception(message)
 {
     public int? StatusCode { get; } = statusCode;
 }

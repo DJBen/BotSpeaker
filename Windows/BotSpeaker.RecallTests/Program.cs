@@ -21,6 +21,7 @@ internal static class Program
     static async Task Run()
     {
         await PresentationCoverage.Run();
+        await ParityCoverage.Run();
         await RecallCoverage.Run();
         var bulkHttp = new FakeHttp { Bots = new JsonArray() };
         var bulkController = new RecallController(new AppModel(), new HttpClient(bulkHttp));
@@ -306,6 +307,7 @@ sealed class FakeHttp : HttpMessageHandler
         }
         if (request.Method == HttpMethod.Get)
         {
+            if (Bots != null && Bots.FirstOrDefault(b => path.EndsWith($"/bot/{b?["id"]}/")) is JsonNode single) return Ok(single.DeepClone().AsObject());
             if (Bots != null) return Ok(new() { ["results"] = Bots.DeepClone() });
             var next = request.RequestUri.Query.Contains("cursor") ? null : HostileNext ? "https://evil.example/api/v1/bot/" : request.RequestUri.GetLeftPart(UriPartial.Authority) + "/api/v1/bot/?cursor=2";
             return Ok(new JsonObject { ["results"] = new JsonArray(new JsonObject { ["id"] = Guid.NewGuid().ToString(), ["meeting_url"] = MeetingData?.DeepClone() ?? new JsonObject { ["meeting_id"] = request.RequestUri.Query.Contains("cursor") ? "meeting-two" : "meeting-one" } }), ["next"] = next });
