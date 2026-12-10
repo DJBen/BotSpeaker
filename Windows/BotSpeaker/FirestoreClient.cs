@@ -59,7 +59,7 @@ public sealed class FirestoreWrite
 /// </summary>
 public sealed class FirestoreClient
 {
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
+    private static readonly HttpClient Http = NetworkHttp.Create(TimeSpan.FromSeconds(30));
 
     private string? _idToken;
     private string? _refreshToken;

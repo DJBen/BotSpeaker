@@ -18,6 +18,34 @@ internal static class Program
     static void Check(bool condition, string label) { if (!condition) throw new Exception(label); Console.WriteLine("PASS " + label); }
     static async Task Reject(Func<Task> action, string label) { try { await action(); } catch (AppException) { Console.WriteLine("PASS " + label); return; } throw new Exception("Expected rejection: " + label); }
     static async Task Until(Func<bool> predicate) { for (int i = 0; i < 150 && !predicate(); i++) await Task.Delay(50); if (!predicate()) throw new Exception("Timed out"); }
+    static async Task ListFilterCoverage()
+    {
+        var teams = new JsonObject { ["platform"] = "microsoft_teams", ["business_meeting_id"] = "9337497820900", ["business_meeting_password"] = "yB6iM2" };
+        var http = new FakeHttp { Bots = new JsonArray(
+            new JsonObject { ["id"] = Guid.NewGuid().ToString(), ["meeting_url"] = teams.DeepClone(), ["status_changes"] = new JsonArray(new JsonObject { ["code"] = "in_call_recording" }) },
+            new JsonObject { ["id"] = Guid.NewGuid().ToString(), ["meeting_url"] = new JsonObject { ["meeting_id"] = "other" }, ["status_changes"] = new JsonArray(new JsonObject { ["code"] = "done" }) }) };
+        var delays = new List<TimeSpan>();
+        var controller = new RecallController(new AppModel(), new HttpClient(http)) { rateLimitDelay = (wait, _) => { delays.Add(wait); return Task.CompletedTask; } };
+        await controller.HandleAsync("configure", new() { ["apiKey"] = "test-secret", ["region"] = "us-east-1" });
+        http.Queries.Clear();
+        var everything = await controller.HandleAsync("list", new() { ["all"] = true });
+        Check(!http.Queries[^1].Contains("status=") && !http.Queries[^1].Contains("meeting_url=") && everything["bots"]!.AsArray().Count == 2, "an all-history list sends no server filters");
+        var running = await controller.HandleAsync("list", new());
+        Check(running["bots"]!.AsArray().Count == 1, "lists leave out bots that left their call by default");
+        Check(RecallController.ActiveStatuses.All(status => http.Queries[^1].Contains("&status=" + status))
+            && !RecallController.DepartedStatuses.Any(status => http.Queries[^1].Contains("status=" + status + "&") || http.Queries[^1].EndsWith("status=" + status)), "default lists filter by current status on the server");
+        var scoped = await controller.HandleAsync("list", new() { ["meetingId"] = "9337497820900" });
+        Check(http.Queries[^1].Contains("&meeting_url=https://teams.microsoft.com/meet/9337497820900?p=yB6iM2") && scoped["bots"]!.AsArray().Count == 1, "a meeting with a known join URL is filtered on the server");
+        await controller.HandleAsync("list", new() { ["meetingId"] = "5550001112223" });
+        Check(!http.Queries[^1].Contains("meeting_url="), "a meeting without a known join URL falls back to a full scan");
+        http.ThrottleGets = 1;
+        var retried = await controller.HandleAsync("list", new());
+        Check(retried["ok"]!.GetValue<bool>() && delays.Count == 1 && delays[0] == TimeSpan.FromSeconds(3), "a throttled read waits for Retry-After and retries");
+        http.ThrottleGets = 10;
+        try { await controller.HandleAsync("list", new()); throw new Exception("Expected a rate-limit error"); }
+        catch (AppException error) { Check(error.Message.Contains("rate-limited") && http.ThrottleGets == 7, "throttling gives up after two retries with a clear message"); }
+        http.ThrottleGets = 0;
+    }
     static async Task Run()
     {
         await PresentationCoverage.Run();
@@ -101,6 +129,7 @@ internal static class Program
         handler.HostileNext = true;
         await Reject(() => controller.HandleAsync("list", new()), "foreign pagination host rejected before credentials leave Recall");
         handler.HostileNext = false;
+        await ListFilterCoverage();
         var invite = "https://teams.microsoft.com/meet/9396832529251?p=test%20pass%26code";
         Check(await controller.ResolveMeetingUrlAsync("  " + invite + "  ") == invite, "setup preserves the full Teams invite and encoded passcode");
         await Reject(() => controller.ResolveMeetingUrlAsync("939 683 252 925 1"), "setup rejects the reported unknown Teams ID before showing bot controls");
@@ -294,9 +323,19 @@ sealed class FakeHttp : HttpMessageHandler
     public JsonObject? Created;
     public JsonObject? MeetingData;
     public List<string> Sent = [];
+    public List<string> Queries = [];
+    public int ThrottleGets;
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
     {
         if (request.Headers.Authorization?.Parameter != "test-secret") throw new Exception("Missing auth");
+        if (request.Method == HttpMethod.Get) Queries.Add(Uri.UnescapeDataString(request.RequestUri!.Query));
+        if (request.Method == HttpMethod.Get && ThrottleGets > 0)
+        {
+            ThrottleGets--;
+            var throttled = new HttpResponseMessage(HttpStatusCode.TooManyRequests) { Content = new StringContent("slow down") };
+            throttled.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromSeconds(3));
+            return throttled;
+        }
         var path = request.RequestUri!.AbsolutePath;
         if (path.EndsWith("output_screenshare/")) {
             var screenBody = request.Content == null ? null : JsonNode.Parse(await request.Content.ReadAsStringAsync(token))!.AsObject();

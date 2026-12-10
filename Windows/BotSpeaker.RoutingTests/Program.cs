@@ -1,3 +1,5 @@
+using System.IO;
+using System.Net.Http;
 using BotSpeaker;
 using NAudio.Wave;
 
@@ -79,8 +81,73 @@ static class Program
         Check(new AudioDevice("", "CABLE Input (VB-Audio Virtual Cable)").IsVirtualCable && !new AudioDevice("", "Speakers (Realtek)").IsVirtualCable,
             "virtual cables are told apart from speakers");
 
+        NetworkFallbackChecks().GetAwaiter().GetResult();
+
         Console.WriteLine(failures == 0 ? "All routing tests passed." : $"{failures} routing test(s) failed.");
         return failures == 0 ? 0 : 1;
+    }
+
+    static async Task NetworkFallbackChecks()
+    {
+        static HttpRequestException Tls() => new(HttpRequestError.SecureConnectionError, "The SSL connection could not be established", new IOException("reset"));
+
+        // A TLS reset on a host with IPv6 switches it to IPv4 and retries once with the same body.
+        var inner = new ScriptedHandler(Tls());
+        using (var client = new HttpClient(new IPv4FallbackHandler(inner, (_, _) => Task.FromResult(true))))
+        {
+            var response = await client.PostAsync("https://fallback.example/api/v1/bot/", new StringContent("{\"a\":1}", System.Text.Encoding.UTF8, "application/json"));
+            Check(response.StatusCode == System.Net.HttpStatusCode.OK, "retries a TLS reset and succeeds");
+            Check(inner.Calls == 2, "retries exactly once");
+            Check(inner.Bodies[1] == "{\"a\":1}" && inner.ContentTypes[1] == "application/json; charset=utf-8", "the retry carries the same body and content type");
+            Check(NetworkHttp.IPv4OnlyHosts.Contains("fallback.example"), "marks the host IPv4-only");
+            await client.GetAsync("https://fallback.example/next");
+            Check(inner.Calls == 3, "later requests to that host go straight through");
+        }
+
+        // No IPv6 addresses: nothing to fall back from, so the error surfaces.
+        var noV6 = new ScriptedHandler(Tls());
+        using (var client = new HttpClient(new IPv4FallbackHandler(noV6, (_, _) => Task.FromResult(false))))
+        {
+            var threw = false;
+            try { await client.GetAsync("https://v4only.example/"); } catch (HttpRequestException) { threw = true; }
+            Check(threw && noV6.Calls == 1 && !NetworkHttp.IPv4OnlyHosts.Contains("v4only.example"), "does not retry hosts without IPv6");
+        }
+
+        // Errors after the request may have reached the server are never retried.
+        var late = new ScriptedHandler(new HttpRequestException(HttpRequestError.ResponseEnded, "ended early"));
+        using (var client = new HttpClient(new IPv4FallbackHandler(late, (_, _) => Task.FromResult(true))))
+        {
+            var threw = false;
+            try { await client.PostAsync("https://late.example/", new StringContent("x")); } catch (HttpRequestException) { threw = true; }
+            Check(threw && late.Calls == 1, "does not retry a failure after the request was sent");
+        }
+
+        // A second failure after falling back surfaces instead of looping.
+        var twice = new ScriptedHandler(Tls(), Tls());
+        using (var client = new HttpClient(new IPv4FallbackHandler(twice, (_, _) => Task.FromResult(true))))
+        {
+            var threw = false;
+            try { await client.GetAsync("https://twice.example/"); } catch (HttpRequestException) { threw = true; }
+            Check(threw && twice.Calls == 2, "gives up after one IPv4 retry");
+        }
+
+        using var real = NetworkHttp.Create(TimeSpan.FromSeconds(5));
+        Check(real.Timeout == TimeSpan.FromSeconds(5), "Create applies the timeout");
+    }
+
+    sealed class ScriptedHandler(params Exception[] failures) : HttpMessageHandler
+    {
+        public int Calls;
+        public readonly List<string?> Bodies = [];
+        public readonly List<string?> ContentTypes = [];
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Calls++;
+            Bodies.Add(request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken));
+            ContentTypes.Add(request.Content?.Headers.ContentType?.ToString());
+            if (Calls <= failures.Length) throw failures[Calls - 1];
+            return new HttpResponseMessage(System.Net.HttpStatusCode.OK);
+        }
     }
 
     sealed class SignalSource(float[] samples) : ISampleProvider

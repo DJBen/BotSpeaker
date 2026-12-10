@@ -19,7 +19,11 @@ public static class RecallCommands
         switch (action)
         {
             case "status": break;
-            case "list": Allow("meeting"); if (Option("meeting") is string scope) body["meetingId"] = scope; break;
+            case "list":
+                Allow("meeting", "all");
+                if (Option("meeting") is string scope) body["meetingId"] = scope;
+                if (options.ContainsKey("all")) body["all"] = true;
+                break;
             case "add":
                 Allow("name", "passcode", "file", "f"); maxArguments = 2;
                 body["meetingUrl"] = (Option("file") ?? Option("f")) is string invite ? read(invite) : Required(1, "Meeting URL or ID");

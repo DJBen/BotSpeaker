@@ -79,6 +79,38 @@ from that path exit immediately, including when the first instance is in the tra
 Copies in different folders can still run concurrently. Quitting or a crash releases
 the guard so the app can be launched again.
 
+## Recommended setup (0.9.5 and later)
+
+This is the recommended Windows setup, especially when a notetaker such as Wispr
+Flow records the meeting. Local speakers (this PC) reach the notetaker only as
+microphone audio, and Recall bots and other attendees only as system audio, so
+the recording has the same split as a real meeting.
+
+1. Install [VB-Audio Virtual Cable](https://vb-audio.com/Cable/) and reboot if the installer asks.
+2. Install BotSpeaker with `BotSpeaker.Windows-win-Setup.exe` from the
+   [latest release](https://github.com/DJBen/BotSpeaker/releases/latest), then run
+   the CLI installer under [Command line](#command-line) if you script meetings.
+3. In BotSpeaker **Settings**, keep **CABLE Input (VB-Audio Virtual Cable)** as the
+   output (it is selected automatically) and leave **Keep local speech off system
+   audio** on. Local speech then plays in exclusive mode; see below.
+4. Click **Make CABLE Output the Default Microphone**, or run
+   `botspeaker-cli routing default-mic "CABLE Output"`. Notetakers that record
+   "the default microphone" (Wispr Flow's default) then hear local speech.
+5. In Teams, Zoom, Meet, or another meeting app, set the microphone to
+   **CABLE Output** (or the system default) and leave the speaker on your real
+   output device, so remote voices play as ordinary system audio.
+6. Click **Check Routing** (or run `botspeaker-cli routing check`). It passes when
+   CABLE Output hears a short test tone and no output loopback does. Meetings
+   with local speakers rerun it before their first turn.
+7. Start the meeting and the notetaker's recording, then play the script.
+8. Afterwards, set your real microphone back as the default
+   (`botspeaker-cli routing default-mic "NAME"`), since it is also your
+   dictation microphone.
+
+To verify a recording, local turns should appear only on the notetaker's
+microphone channel and remote turns only on its system channel. Ground-truth
+exports from **Recall Meeting** record each seat's expected `channel`.
+
 ## Route speech into a meeting
 
 1. Install VB-Audio Virtual Cable and reboot if the installer asks.
@@ -87,6 +119,19 @@ the guard so the app can be launched again.
 4. Choose a bundled example or click **Add Text** to create a named custom script.
 5. Select an ElevenLabs voice and press **Play**.
 6. Use the volume slider to control the signal delivered to the cable.
+
+### Recall API limits and networks
+
+Recall allows 60 bot-list requests per minute per workspace, and a shared
+workspace keeps every bot it has ever created. BotSpeaker therefore lists only
+bots that are still in a call (Recall filters them by status), and filters to a
+meeting on the server once it knows the join URL. `botspeaker-cli recall list
+--all` includes finished bots. Rate-limited reads wait for Recall's
+`Retry-After` and retry twice.
+
+Some networks reset IPv6 connections to Recall while IPv4 works, which shows up
+as "The SSL connection could not be established". BotSpeaker then switches that
+host to IPv4 for the rest of the session and retries the request once.
 
 ### Keep local speech on the microphone only
 
@@ -183,7 +228,7 @@ for commands and examples.
 
 - API key: `%APPDATA%\BotSpeaker\credentials.bin` (DPAPI encrypted)
 - Settings and custom scripts: `%APPDATA%\BotSpeaker\settings.json`
-- Generated MP3 and timing files: `%LOCALAPPDATA%\BotSpeaker\Audio\`
+- Generated MP3 and timing files: `%LOCALAPPDATA%\BotSpeaker\Audio`
 
 ## Build and verify update packages
 

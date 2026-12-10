@@ -244,7 +244,8 @@ All routes use the existing authenticated loopback control server:
 
 Both platforms also support `prepare`, `dispatch`, `remove-all`, `meeting-create`,
 `meeting-start`, `meeting-status`, `meeting-skip`, and `meeting-stop` under the
-same route prefix. `list` accepts `{meetingId?}`; `remove-all` requires
+same route prefix. On Windows, `list` accepts `{meetingId?, all?}` and returns
+only bots still in a call unless `all` is true (CLI: `recall list --all`); `remove-all` requires
 `{meetingId}`; `add` also accepts `passcode`. `meeting-create` takes the JSON
 plan above; other meeting actions take `{id}`. `wait` and `meeting-wait` are
 CLI polling operations, not separate API routes.

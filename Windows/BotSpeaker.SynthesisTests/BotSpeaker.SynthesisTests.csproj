@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../BotSpeaker/ElevenLabsClient.cs" Link="ElevenLabsClient.cs" />
+    <Compile Include="../BotSpeaker/ElevenLabsClient.cs" Link="ElevenLabsClient.cs" /><Compile Include="../BotSpeaker/NetworkHttp.cs" Link="NetworkHttp.cs" />
     <Compile Include="../BotSpeaker/SpeechSynthesisQueue.cs" Link="SpeechSynthesisQueue.cs" />
   </ItemGroup>
 </Project>

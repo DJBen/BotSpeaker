@@ -18,7 +18,7 @@ public sealed record SpeechClip(string AudioPath, SpeechTiming Timing);
 public sealed class ElevenLabsClient
 {
     public const double DefaultSpeechSpeed = 1.1;
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(180) };
+    private static readonly HttpClient Http = NetworkHttp.Create(TimeSpan.FromSeconds(180));
     private static readonly SpeechSynthesisQueue SynthesisQueue = new(6);
     private readonly HttpClient _http;
 

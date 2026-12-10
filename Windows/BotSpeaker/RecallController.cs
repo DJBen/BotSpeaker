@@ -13,7 +13,7 @@ public sealed class RecallController
 {
     private readonly AppModel model;
     private readonly CredentialStore credentials = new("recall-credentials.bin");
-    private static readonly HttpClient defaultHttp = new() { Timeout = TimeSpan.FromSeconds(60) };
+    private static readonly HttpClient defaultHttp = NetworkHttp.Create(TimeSpan.FromSeconds(60));
     private readonly HttpClient http;
     private readonly RecallRunManager meetings;
     private readonly Dictionary<string, (JsonObject State, CancellationTokenSource Cancel)> jobs = [];
@@ -136,7 +136,7 @@ public sealed class RecallController
                 return Status();
             case "list":
                 var results = new JsonArray();
-                string? path = "bot/?limit=100";
+                string? path = "bot/?limit=100" + ListFilter(body);
                 while (path != null)
                 {
                     var page = await SendAsync("GET", path);
@@ -157,7 +157,7 @@ public sealed class RecallController
                         path = uri.GetComponents(UriComponents.PathAndQuery, UriFormat.UriEscaped)[8..];
                     }
                 }
-                if (body["activeOnly"]?.GetValue<bool>() == true)
+                if (body["all"]?.GetValue<bool>() != true)
                     results = new JsonArray(results.Where(bot => !DepartedStatuses.Contains(bot?["status"]?.GetValue<string>() ?? "unknown")).Select(bot => bot!.DeepClone()).ToArray());
                 return new JsonObject { ["ok"] = true, ["bots"] = results };
             case "add":
@@ -173,6 +173,8 @@ public sealed class RecallController
                     ["meeting_url"] = url, ["bot_name"] = body["name"]?.GetValue<string>() ?? "BotSpeaker",
                     ["automatic_audio_output"] = new JsonObject { ["in_call_recording"] = new JsonObject { ["data"] = new JsonObject { ["kind"] = "mp3", ["b64_data"] = silence } } }
                 });
+                // Lets meeting-scoped lists filter on the server without a full scan first.
+                knownMeetingUrls[Region + ":" + MeetingId(url)] = url;
                 return new JsonObject { ["ok"] = true, ["bot"] = Summary(created) };
             }
             case "remove":
@@ -350,7 +352,7 @@ public sealed class RecallController
         }
 
         // Refresh metadata, including completed bots, to recover join credentials without guessing.
-        await HandleAsync("list", new());
+        await HandleAsync("list", new() { ["all"] = true });
         if (knownMeetingUrls.TryGetValue(Region + ":" + MeetingId(value), out var resolved)) return resolved;
         throw new AppException("Enter the Teams passcode for this meeting ID, or paste the full invitation or join link.");
     }
@@ -386,6 +388,26 @@ public sealed class RecallController
             if (parts[i] is "meet" or "meetup-join" or "j" or "wc") return Uri.UnescapeDataString(parts[i + 1]);
         return Uri.UnescapeDataString(parts.LastOrDefault() ?? "");
     }
+    /// <summary>Statuses Recall's status filter accepts that are not departures.</summary>
+    internal static readonly string[] ActiveStatuses = ["ready", "joining_call", "in_waiting_room", "in_call_not_recording", "in_call_recording", "recording_permission_allowed", "recording_permission_denied"];
+
+    /// <summary>
+    /// Recall allows 60 list requests a minute per workspace, and a shared workspace
+    /// can hold hundreds of bots (one list page per 100). Filter on the server when
+    /// Lists return bots that have not left their call unless the caller passes
+    /// "all"; finished bots are history and dominate the list. One meeting whose
+    /// join URL is known is also filtered on the server. Client-side filters still apply.
+    /// </summary>
+    private string ListFilter(JsonObject body)
+    {
+        var filter = new StringBuilder();
+        if (body["all"]?.GetValue<bool>() != true)
+            foreach (var status in ActiveStatuses) filter.Append("&status=").Append(status);
+        if (body["meetingId"]?.GetValue<string>() is { Length: > 0 } scope
+            && knownMeetingUrls.TryGetValue(Region + ":" + MeetingId(scope), out var url))
+            filter.Append("&meeting_url=").Append(Uri.EscapeDataString(url));
+        return filter.ToString();
+    }
     private static JsonObject Summary(JsonObject bot) => new() {
         ["id"] = bot["id"]?.DeepClone(), ["bot_name"] = bot["bot_name"]?.DeepClone(),
         ["status"] = bot["status_changes"]?.AsArray().LastOrDefault()?["code"]?.DeepClone() ?? JsonValue.Create("unknown"),
@@ -400,13 +422,22 @@ public sealed class RecallController
     }
     private static string Required(JsonObject body, string name) => body[name]?.GetValue<string>()?.Trim() is { Length: > 0 } value ? value : throw new AppException($"{name} is required.");
     private static string BotId(JsonObject body) => Guid.TryParse(Required(body, "botId"), out var id) ? id.ToString() : throw new AppException("Use a Recall bot UUID.");
-    private async Task<JsonObject> SendAsync(string method, string path, JsonObject? body = null, CancellationToken token = default, string? key = null, string? region = null)
+    private const int RateLimitRetries = 2;
+    internal Func<TimeSpan, CancellationToken, Task> rateLimitDelay = Task.Delay;
+    private async Task<JsonObject> SendAsync(string method, string path, JsonObject? body = null, CancellationToken token = default, string? key = null, string? region = null, int attempt = 0)
     {
         key ??= Key ?? throw new AppException("Enter a Recall API key or set RECALL_API_KEY.");
         using var request = new HttpRequestMessage(new HttpMethod(method), $"https://{region ?? Region}.recall.ai/api/v1/{path}");
         request.Headers.Add("Authorization", "Token " + key);
         if (body != null) request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
         using var response = await http.SendAsync(request, token);
+        if (response.StatusCode == HttpStatusCode.TooManyRequests && method == "GET" && attempt < RateLimitRetries)
+        {
+            // Reads are throttled per workspace (60/min for the bot list); wait as told, then retry.
+            var wait = response.Headers.RetryAfter?.Delta ?? (response.Headers.RetryAfter?.Date - DateTimeOffset.UtcNow) ?? TimeSpan.FromSeconds(5 * (attempt + 1));
+            await rateLimitDelay(TimeSpan.FromSeconds(Math.Clamp(wait.TotalSeconds, 1, 30)), token);
+            return await SendAsync(method, path, body, token, key, region, attempt + 1);
+        }
         if (!response.IsSuccessStatusCode) throw new RecallHttpException((int)response.StatusCode);
         var content = await response.Content.ReadAsStringAsync(token);
         return string.IsNullOrWhiteSpace(content) ? new() : JsonNode.Parse(content)?.AsObject() ?? new();
@@ -414,4 +445,6 @@ public sealed class RecallController
 }
 
 public sealed class RecallHttpException(int statusCode)
-    : AppException($"Recall returned HTTP {statusCode}. Check the key, region, bot status, and account limits.", statusCode);
+    : AppException(statusCode == 429
+        ? "Recall rate-limited this workspace (HTTP 429). Wait a minute, and close other BotSpeaker windows or scripts that poll Recall."
+        : $"Recall returned HTTP {statusCode}. Check the key, region, bot status, and account limits.", statusCode);

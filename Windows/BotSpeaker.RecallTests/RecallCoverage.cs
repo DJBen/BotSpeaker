@@ -125,6 +125,7 @@ static class RecallCoverage
             Check(await Call("add", "--file", invite) == 0 && requests[^1].Body["meetingUrl"]!.GetValue<string>().Contains("Passcode"), "CLI reads invitation files");
             Check(await CallInput("Meeting ID: 123 456\nPasscode: abc", "add", "--file", "-") == 0 && requests[^1].Body["meetingUrl"]!.GetValue<string>().Contains("Passcode"), "CLI accepts clipboard text piped through stdin");
             Check(await Call("list", "--meeting", "123") == 0 && requests[^1].Body["meetingId"]!.GetValue<string>() == "123", "CLI scopes bot listing");
+            Check(await Call("list", "--all") == 0 && requests[^1].Body["all"]?.GetValue<bool>() == true, "CLI --all asks for finished bots too");
             int count = requests.Count;
             Check(await Call("remove-all") == 2 && requests.Count == count, "CLI refuses unscoped bulk removal without sending a request");
             reply = new() { ["ok"] = false, ["failures"] = new JsonArray() };

@@ -7,7 +7,7 @@ static partial class Cli
     private static string RecallHelp => $"""
         USAGE: {Name} recall <action> [options]
           configure [--region REGION] [--key-stdin]  env key or hidden prompt
-          list                                      list bots and status
+          list [--all]                              bots still in a call; --all adds finished ones
           status                                    configuration and local jobs
           add MEETING_URL [--name NAME]              join a meeting
           remove BOT_ID                             leave and cancel pending jobs

@@ -113,7 +113,7 @@ public sealed class RecallRunManager(Func<string, JsonObject, Task<JsonObject>> 
             using var host = run.Turns.Skip(start).Any(turn => turn.IsLocal)
                 ? localSpeech?.Invoke(token) ?? throw new AppException("Host speech is unavailable.") : null;
             Func<string, JsonObject, Task<JsonObject>> dispatch = host == null ? request : host.HandleAsync;
-            var response = remoteBots.Count == 0 ? new JsonObject { ["bots"] = new JsonArray() } : await request("list", new()).WaitAsync(token);
+            var response = remoteBots.Count == 0 ? new JsonObject { ["bots"] = new JsonArray() } : await request("list", new() { ["activeOnly"] = true }).WaitAsync(token);
             token.ThrowIfCancellationRequested();
             var ready = response["bots"]!.AsArray().Where(bot => bot?["status"]?.GetValue<string>() == "in_call_recording")
                 .Select(bot => bot!["id"]!.GetValue<string>()).ToHashSet();

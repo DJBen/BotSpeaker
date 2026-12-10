@@ -16,7 +16,7 @@ The macOS app is a native SwiftUI desktop app with bundled **DirectMic** routing
   ```sh
   curl -fsSL https://raw.githubusercontent.com/DJBen/BotSpeaker/main/scripts/install-cli.sh | bash -s -- --version 0.9.3
   ```
-- **Windows 10/11 x64:** [BotSpeaker 0.9.3 installer](https://github.com/DJBen/BotSpeaker/releases/download/0.9.3/BotSpeaker.Windows-win-Setup.exe), with host participation, automatic update downloads and Desktop/Start menu shortcuts. Existing portable users should install once. A [portable ZIP](https://github.com/DJBen/BotSpeaker/releases/download/0.9.3/BotSpeaker-Windows-x64-0.9.3.zip) is also available for manual updates. Both are self-contained and currently unsigned, so Windows SmartScreen may warn on first launch.
+- **Windows 10/11 x64:** [BotSpeaker installer](https://github.com/DJBen/BotSpeaker/releases/latest/download/BotSpeaker.Windows-win-Setup.exe) (latest release), with host participation, automatic update downloads and Desktop/Start menu shortcuts. Existing portable users should install once. A portable ZIP is also on the [latest release](https://github.com/DJBen/BotSpeaker/releases/latest) for manual updates. Follow the [recommended Windows setup](Windows/README.md#recommended-setup-095-and-later) for VB-Cable and microphone routing. Both are self-contained and currently unsigned, so Windows SmartScreen may warn on first launch.
 - **Windows command line tool** `botspeaker-cli` (optional, for scripts and LLM agents; needs the Windows app from 0.4.1 or later): install or update it with one line in PowerShell.
 
   ```powershell
@@ -114,11 +114,11 @@ Alternatively, use a separate loopback device such as [BlackHole 2ch](https://ex
 ### Windows
 
 1. Install VB-Audio Virtual Cable and reboot if requested.
-2. Select **CABLE Input** as BotSpeaker's output device.
-3. Select **CABLE Output** as the microphone in Teams, Zoom, Meet, or another meeting app.
-4. Select a script and ElevenLabs voice, then press **Play**.
+2. Keep **CABLE Input** as BotSpeaker's output device and **Keep local speech off system audio** on.
+3. Make **CABLE Output** the Windows default microphone (**Settings → Make … the Default Microphone** or `botspeaker-cli routing default-mic "CABLE Output"`) and select it in Teams, Zoom, Meet, or another meeting app.
+4. Run **Check Routing** (`botspeaker-cli routing check`), then select a script and ElevenLabs voice and press **Play**.
 
-See [Windows/README.md](Windows/README.md) for monitoring and storage details.
+This keeps local speech on the microphone only, so notetakers such as Wispr Flow never record it as system audio. See the [recommended Windows setup](Windows/README.md#recommended-setup-095-and-later) for the full steps, and [Windows/README.md](Windows/README.md) for monitoring and storage details.
 
 ## Orchestrate multiple machines
 
