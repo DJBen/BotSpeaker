@@ -12,6 +12,11 @@ public sealed class AppSettings
     public string OutputDeviceId { get; set; } = "";
     public bool LoopEnabled { get; set; }
     public double OutputVolume { get; set; } = 1;
+    /// <summary>Play local speech on a virtual cable in WASAPI exclusive mode, so it reaches the cable's
+    /// capture side (the meeting microphone) but never a loopback of the cable's render side.</summary>
+    public bool ExclusiveMicFeed { get; set; } = true;
+    /// <summary>Run the routing check before the first local turn of a hosted meeting.</summary>
+    public bool CheckRoutingBeforeMeetings { get; set; } = true;
     public string SelectedScriptId { get; set; } = "";
     public string OrchestrationSpeakerName { get; set; } = "";
     public string OrchestrationSessionRoomId { get; set; } = "";

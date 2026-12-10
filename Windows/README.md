@@ -88,6 +88,30 @@ the guard so the app can be launched again.
 5. Select an ElevenLabs voice and press **Play**.
 6. Use the volume slider to control the signal delivered to the cable.
 
+### Keep local speech on the microphone only
+
+Notetakers such as Wispr Flow record every output device as "system audio", and
+CABLE Input is an output device. If BotSpeaker played into it like any other app,
+a local speaker would be recorded twice: on the microphone (through CABLE Output)
+and in system audio, where echo removal then deletes the microphone copy.
+
+So on a virtual cable BotSpeaker opens the output in **WASAPI exclusive mode**,
+and all local speech (Speak, CLI requests, and **Play locally** seats) mixes into
+that one stream. Windows loopback capture only sees shared-mode audio, so the
+speech reaches CABLE Output and no loopback. Physical outputs always play in
+shared mode. While BotSpeaker holds the cable, other apps cannot play to it.
+Turn this off in **Settings → Audio routing → Keep local speech off system audio**.
+
+**Check Routing** in Settings (or `botspeaker-cli routing check`) plays a short
+tone and reports which microphones and output loopbacks heard it. It fails if
+a loopback heard it or no microphone did. It also warns when the Windows default
+microphone is not the cable, since apps that record "the default microphone"
+(Wispr Flow's default) would then miss local speech. **Make … the Default
+Microphone** (`botspeaker-cli routing default-mic`) fixes that. Meetings with
+local speakers run the check before their first turn, and ground-truth exports
+record each seat's `channel` (`mic` for local, `system` for Recall bots)
+and the check result under `routing`. The tone is audible in any call using the cable.
+
 The cable is silent through local speakers by default. To monitor locally, enable "Listen to this device" on **CABLE Output** in the Windows Sound control panel (Recording tab → CABLE Output → Properties → Listen), routed to your headphones.
 
 ## Install and update

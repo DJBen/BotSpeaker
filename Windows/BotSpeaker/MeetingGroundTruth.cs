@@ -21,11 +21,15 @@ public static class MeetingGroundTruth
                         : "Script identity; Recall acceptance plus clip duration. Remote playback latency is unknown.",
     };
 
-    public static string Save(string meetingId, IReadOnlyList<string> names, IReadOnlySet<int> localSpeakers, DateTimeOffset origin, IEnumerable<JsonObject> turns, string? root = null)
+    /// <summary>Writes gt_final.json. Each speaker carries the recorder channel its audio was routed to:
+    /// "mic" for seats played on this computer (the recording owner's side), "system" for Recall bots. With
+    /// <paramref name="routing"/> (the pre-meeting routing check) evaluations can tell whether "mic" held.</summary>
+    public static string Save(string meetingId, IReadOnlyList<string> names, IReadOnlySet<int> localSpeakers, DateTimeOffset origin, IEnumerable<JsonObject> turns, string? root = null, JsonObject? routing = null)
     {
         var speakers = new JsonArray(names.Select((name, index) => {
             var speaker = new JsonObject { ["speaker_key"] = Key(index), ["name"] = name, ["ax_pids"] = new JsonArray() };
             if (localSpeakers.Contains(index)) speaker["recorder"] = true;
+            speaker["channel"] = localSpeakers.Contains(index) ? "mic" : "system";
             return (JsonNode)speaker;
         }).ToArray());
         var artifact = new JsonObject
@@ -35,6 +39,7 @@ public static class MeetingGroundTruth
             ["timing"] = new JsonObject { ["basis"] = "estimated_playback", ["origin"] = origin.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'"), ["recording_aligned"] = false },
             ["turns"] = new JsonArray(turns.Select(turn => (JsonNode)turn.DeepClone()).ToArray()),
         };
+        if (routing is not null) artifact["routing"] = routing.DeepClone();
         root ??= Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BotSpeaker", "GroundTruth");
         var directory = Path.Combine(root, Guid.NewGuid().ToString().ToUpperInvariant());
         Directory.CreateDirectory(directory);

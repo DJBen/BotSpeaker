@@ -127,8 +127,11 @@ internal static class ParityCoverage
         var root = Path.Combine(Path.GetTempPath(), "botspeaker-gt-" + Guid.NewGuid());
         try {
             var path = MeetingGroundTruth.Save("meeting", ["Ana", "Ana"], new HashSet<int> { 1 }, DateTimeOffset.UnixEpoch,
-                [MeetingGroundTruth.Turn(1, "Ana", "Hello [laughs] there", 1.25, 2, local: true)], root);
+                [MeetingGroundTruth.Turn(1, "Ana", "Hello [laughs] there", 1.25, 2, local: true)], root,
+                routing: new JsonObject { ["passed"] = true, ["micsReached"] = new JsonArray("CABLE Output") });
             var artifact = JsonNode.Parse(File.ReadAllText(path))!;
+            Check(artifact["speakers"]![0]!["channel"]!.GetValue<string>() == "system" && artifact["speakers"]![1]!["channel"]!.GetValue<string>() == "mic"
+                && artifact["routing"]!["passed"]!.GetValue<bool>(), "ground truth records each seat's recorder channel and the routing check");
             Check(artifact["schema"]!.GetValue<string>() == "gt_final_v1" && artifact["speakers"]![1]!["recorder"]!.GetValue<bool>()
                 && artifact["turns"]![0]!["start_ms"]!.GetValue<int>() == 1250 && artifact["turns"]![0]!["text"]!.GetValue<string>() == "Hello  there",
                 "ground truth artifact uses seat keys and estimated timing");

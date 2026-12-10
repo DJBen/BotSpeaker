@@ -459,7 +459,8 @@ public sealed class RecallMeetingView : UserControl
             });
             if (exportGroundTruth && origin is DateTimeOffset gtOrigin)
                 artifactPath = MeetingGroundTruth.Save(allLocal ? "local-" + Guid.NewGuid() : RecallController.MeetingId(selectedMeeting),
-                    speakers.Select((_, i) => SpeakerName(i)).ToArray(), localSpeakers, gtOrigin, recorded);
+                    speakers.Select((_, i) => SpeakerName(i)).ToArray(), localSpeakers, gtOrigin, recorded,
+                    routing: (local as LocalMeetingSpeech)?.Routing?.ToJson());
             message.Text = allLocal ? "All local turns finished." : "All turns dispatched. Use Remove all bots to make the speaker bots leave.";
         }
         catch (Exception error) {

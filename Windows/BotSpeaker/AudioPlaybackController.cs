@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Threading;
-using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 
@@ -9,8 +8,8 @@ namespace BotSpeaker;
 
 /// <summary>
 /// Sequential chunk player: ElevenLabs MP3 chunks are decoded to 44.1 kHz mono float
-/// samples and played through WASAPI on the selected render device (normally the
-/// virtual cable). Supports append-while-generating, pause/stop/seek, looping,
+/// samples and mixed into the shared <see cref="MicFeed"/> on the selected render device
+/// (normally the virtual cable). Supports append-while-generating, pause/stop/seek, looping,
 /// volume and timing-based text progress — mirroring the macOS
 /// AudioPlaybackController.
 /// </summary>
@@ -22,6 +21,9 @@ public sealed class AudioPlaybackController : INotifyPropertyChanged
 
     /// <summary>Raised when playback reaches the end of a fully generated, non-looping sequence.</summary>
     public event Action? PlaybackFinished;
+
+    /// <summary>Raised on the dispatcher when the output cannot start or fails mid-playback.</summary>
+    public event Action<string>? OutputFailed;
 
     private bool _isPlaying;
     public bool IsPlaying { get => _isPlaying; private set => Set(ref _isPlaying, value); }
@@ -81,15 +83,16 @@ public sealed class AudioPlaybackController : INotifyPropertyChanged
     private long _playCursor;
     private long _totalSamples;
 
-    private WasapiOut? _output;
-    private string _outputDeviceId = "";
+    private readonly MicFeed _feed;
+    private MicFeed.Input? _input;
     private int _stopGeneration;
     private bool _generationComplete = true;
     private bool _playRequested;
     private readonly DispatcherTimer _timer;
 
-    public AudioPlaybackController()
+    public AudioPlaybackController(MicFeed feed)
     {
+        _feed = feed;
         _timer = new DispatcherTimer(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(100) };
         _timer.Tick += (_, _) => UpdateCurrentTime();
     }
@@ -99,13 +102,8 @@ public sealed class AudioPlaybackController : INotifyPropertyChanged
         using var device = AudioDeviceManager.Device(deviceId);
         if (device is null) throw new AppException("The selected audio device is no longer available.");
 
-        bool shouldResume = _playRequested;
-        DisposeOutput();
-        _outputDeviceId = deviceId;
-        if (HasAudio && shouldResume)
-        {
-            StartOutput();
-        }
+        // The feed carries an attached sequence over to the new device at its current position.
+        _feed.SelectDevice(deviceId);
     }
 
     public void BeginSequence(int totalChunks, bool autoplay = true)
@@ -209,7 +207,7 @@ public sealed class AudioPlaybackController : INotifyPropertyChanged
     public void Pause()
     {
         UpdateCurrentTime();
-        _output?.Pause();
+        DisposeOutput();
         _playRequested = false;
         IsBuffering = false;
         IsPlaying = false;
@@ -240,8 +238,7 @@ public sealed class AudioPlaybackController : INotifyPropertyChanged
         }
         CurrentTime = clamped;
         UpdateTextProgress();
-        // The WASAPI buffer already holds pre-seek samples; restart the output so the
-        // jump is immediate.
+        // Detach and reattach so the jump is immediate rather than after the buffered samples.
         bool wasPlaying = IsPlaying;
         DisposeOutput();
         IsPlaying = false;
@@ -304,34 +301,40 @@ public sealed class AudioPlaybackController : INotifyPropertyChanged
     {
         try
         {
-            if (_output is null)
+            if (_input is null)
             {
-                using var device = AudioDeviceManager.Device(_outputDeviceId)
-                    ?? throw new AppException("The selected audio device is no longer available.");
-                var output = new WasapiOut(device, AudioClientShareMode.Shared, useEventSync: true, latency: 100);
                 int generation = ++_stopGeneration;
-                output.PlaybackStopped += (_, _) => OnPlaybackStopped(generation);
-                output.Init(new SequenceSampleProvider(this));
-                _output = output;
+                _input = _feed.Add(new SequenceSampleProvider(this), error => OnPlaybackStopped(generation, error));
             }
-            _output.Play();
             IsPlaying = true;
             IsBuffering = false;
             _timer.Start();
         }
-        catch (Exception)
+        catch (Exception error)
         {
             IsPlaying = false;
+            IsBuffering = false;
+            _playRequested = false;
             _timer.Stop();
+            OutputFailed?.Invoke(error.Message);
         }
     }
 
-    private void OnPlaybackStopped(int generation)
+    private void OnPlaybackStopped(int generation, Exception? error)
     {
         if (generation != _stopGeneration) return;
+        _input = null;
         DisposeOutput();
         IsPlaying = false;
         _timer.Stop();
+        if (error is not null)
+        {
+            _playRequested = false;
+            IsBuffering = false;
+            UpdateTextProgress();
+            OutputFailed?.Invoke(error.Message);
+            return;
+        }
 
         if (_playCursor >= _totalSamples)
         {
@@ -366,13 +369,9 @@ public sealed class AudioPlaybackController : INotifyPropertyChanged
     private void DisposeOutput()
     {
         _stopGeneration++;
-        if (_output is not null)
-        {
-            var output = _output;
-            _output = null;
-            try { output.Stop(); } catch (Exception) { }
-            output.Dispose();
-        }
+        var input = _input;
+        _input = null;
+        _feed.Remove(input);
     }
 
     private void UpdateCurrentTime()

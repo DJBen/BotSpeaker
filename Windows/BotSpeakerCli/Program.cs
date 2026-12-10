@@ -56,6 +56,7 @@ static partial class Cli
                 "voices" => await VoicesAsync(parsed),
                 "models" => await ModelsAsync(parsed),
                 "outputs" => await OutputsAsync(parsed),
+                "routing" or "check-routing" => await RoutingAsync(parsed, command),
                 "host" => await HostAsync(parsed),
                 "join" => await JoinAsync(parsed),
                 "leave" => await LeaveAsync(parsed),
@@ -261,6 +262,9 @@ static partial class Cli
         Console.WriteLine($"BotSpeaker {Output.String(app["version"])} (pid {Output.String(app["pid"])}) at {client.BaseUrl}");
         Console.WriteLine($"API key: {Output.String(response["apiKeyConfigured"])}");
         Console.WriteLine(response["output"] is JsonObject output ? $"Output: {Output.String(output["name"])}" : "Output: none selected");
+        if (response["micFeed"] is JsonObject feed) Console.WriteLine($"Local speech: {Output.String(feed["mode"])} mode");
+        if (response["routing"] is JsonObject routing)
+            Console.WriteLine($"Routing: {(Output.Bool(routing["passed"]) == true ? "passed" : "FAILED")} at {Output.String(routing["checkedAt"])} (`{Name} routing check` to re-run)");
         if (response["voice"] is JsonObject voice) Console.WriteLine($"Voice: {Output.String(voice["name"])} ({Output.String(voice["id"])})");
         if (response["session"] is JsonObject session)
         {
@@ -365,6 +369,48 @@ static partial class Cli
         return 0;
     }
 
+    // routing
+
+    private static async Task<int> RoutingAsync(Args args, string command)
+    {
+        var client = await ControlClient.LocateAsync();
+        var action = command == "check-routing" ? "check" : args.Positional.FirstOrDefault() ?? "show";
+        JsonObject response = action switch
+        {
+            "show" => await client.GetAsync("/v1/routing"),
+            "check" => await client.PostAsync("/v1/routing/check", new JsonObject()),
+            "default-mic" => await client.PostAsync("/v1/routing/default-mic",
+                args.Positional.Count > 1 ? new JsonObject { ["name"] = string.Join(' ', args.Positional.Skip(1)) } : new JsonObject()),
+            "exclusive" => await client.PostAsync("/v1/routing/exclusive", new JsonObject
+            {
+                ["enabled"] = args.Positional.ElementAtOrDefault(1) switch
+                {
+                    "on" or "true" => true,
+                    "off" or "false" => false,
+                    _ => throw new UsageException("routing exclusive takes on or off."),
+                },
+            }),
+            _ => throw new UsageException($"Unknown routing action \"{action}\". Use check, default-mic [NAME], or exclusive on|off."),
+        };
+        if (args.Json) Output.Json(response);
+        else
+        {
+            if (response["micFeed"] is JsonObject feed)
+            {
+                var open = Output.Bool(feed["open"]) == true ? $" (open: {Output.String(feed["activeMode"])}, {Output.String(feed["format"])})" : "";
+                Console.WriteLine($"Local speech: {Output.String(feed["mode"])} mode{open}; exclusive on virtual cables: {(Output.Bool(feed["exclusivePreferred"]) == true ? "on" : "off")}");
+            }
+            if (response["defaultMic"] is JsonNode mic) Console.WriteLine($"Default microphone set to {Output.String(mic)}");
+            if (response["routing"] is JsonObject routing)
+            {
+                Console.WriteLine($"Routing check {(Output.Bool(routing["passed"]) == true ? "passed" : "FAILED")} for {Output.String(routing["output"])} ({Output.String(routing["mode"])}, {Output.String(routing["checkedAt"])})");
+                Console.WriteLine(Output.String(routing["summary"]));
+            }
+            else if (action == "show") Console.WriteLine($"No routing check yet. Run `{Name} routing check`.");
+        }
+        return response["routing"] is JsonObject result && Output.Bool(result["passed"]) == false ? 1 : 0;
+    }
+
     // host / join / leave
 
     private static async Task<int> HostAsync(Args args)
@@ -419,6 +465,19 @@ static partial class Cli
                       --json           machine-readable output
                 """,
             "recall" => RecallHelp,
+            "routing" or "check-routing" => $"""
+                USAGE: {Name} routing [check | default-mic [NAME] | exclusive on|off] [--json]
+
+                Local speech plays into the selected output (normally CABLE Input). On a virtual cable it is opened in
+                exclusive mode, so it reaches the cable's microphone side but no recorder's loopback of the output.
+                  (none)              show the local-speech mode and the last routing check
+                  check               play a short tone and report which microphones and output loopbacks heard it;
+                                      exits 1 if no microphone heard it or a loopback did. Calls on the cable hear the tone.
+                  default-mic [NAME]  make NAME (default: the microphone the check reached) the Windows default
+                                      microphone, then re-check. Apps recording the default microphone follow it.
+                  exclusive on|off    keep local speech off system audio on virtual cables (default on)
+                `check-routing` is an alias for `routing check`.
+                """,
             "play-audio" or "play" => $"""
                 USAGE: {Name} play-audio [--wait] [--timeout SECONDS] [--loop | --repeat N] [--json] FILE
 
@@ -443,6 +502,8 @@ static partial class Cli
                   targets                      "local" plus attendees paired to the meeting this PC hosts
                   voices [--refresh] [--select NAME]
                   models [--select ID]         saved speech model: eleven_flash_v2 (default) or eleven_v3
+                  routing [check | default-mic [NAME] | exclusive on|off]
+                                               show or test whether local speech reaches only the microphone
                   outputs [--select NAME]
                   host [--name NAME]           start hosting; prints the pairing code
                   join CODE [--name NAME]      pair this PC to a host

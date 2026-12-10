@@ -87,7 +87,50 @@ public sealed class AppModel : INotifyPropertyChanged
     /// </summary>
     public Func<string, Task>? HostedLocalSpeechHandler { get; set; }
 
-    public AudioPlaybackController Player { get; } = new();
+    /// <summary>The one output stream all local speech mixes into; see <see cref="MicFeed"/>.</summary>
+    public MicFeed Feed { get; }
+    public AudioPlaybackController Player { get; }
+
+    /// <summary>The most recent routing check on this PC, from Settings, the CLI, or a local meeting.</summary>
+    public RoutingCheckResult? LastRoutingCheck { get => _lastRoutingCheck; private set => Set(ref _lastRoutingCheck, value); }
+    private RoutingCheckResult? _lastRoutingCheck;
+
+    /// <summary>Plays a short tone through the feed and reports which microphones and loopbacks heard it.</summary>
+    public async Task<RoutingCheckResult> CheckRoutingAsync(CancellationToken token = default)
+    {
+        if (string.IsNullOrEmpty(SelectedDeviceId)) throw new AppException("Choose an audio output in Settings.");
+        Player.SelectOutputDevice(SelectedDeviceId);
+        var result = await RoutingCheck.RunAsync(Feed, SelectedDeviceName, token);
+        LastRoutingCheck = result;
+        return result;
+    }
+
+    /// <summary>Whether local speech on a virtual cable plays in exclusive mode so loopback recorders cannot see it.</summary>
+    public bool ExclusiveMicFeed
+    {
+        get => Settings.ExclusiveMicFeed;
+        set
+        {
+            Settings.ExclusiveMicFeed = value;
+            Settings.Save();
+            Feed.ExclusivePreferred = value;
+            Notify();
+            Notify(nameof(MicFeedDescription));
+        }
+    }
+
+    /// <summary>How local speech reaches the selected output, for Settings and status.</summary>
+    public string MicFeedDescription
+    {
+        get
+        {
+            var name = SelectedDeviceName;
+            if (!SelectedDeviceAvailable) return "No output selected.";
+            var mode = Feed.WouldUseExclusive(name) ? "exclusive" : "shared";
+            var open = Feed.ActiveFormat is string format ? $" Open: {Feed.ActiveMode?.ToString().ToLowerInvariant()}, {format}." : "";
+            return $"Local speech plays to {name} in {mode} mode.{open}";
+        }
+    }
     public AudioDeviceManager Devices { get; } = new();
     public List<CustomSpeechScript> CustomScripts => Settings.CustomScripts;
 
@@ -153,6 +196,7 @@ public sealed class AppModel : INotifyPropertyChanged
             Notify();
             Notify(nameof(SelectedDeviceName));
             try { Player.SelectOutputDevice(value); } catch (AppException) { }
+            Notify(nameof(MicFeedDescription));
         }
     }
 
@@ -193,6 +237,10 @@ public sealed class AppModel : INotifyPropertyChanged
     public AppModel()
     {
         Settings = AppSettings.Load();
+        Feed = new MicFeed { ExclusivePreferred = Settings.ExclusiveMicFeed };
+        Feed.StateChanged += () => Notify(nameof(MicFeedDescription));
+        Player = new AudioPlaybackController(Feed);
+        Player.OutputFailed += message => ErrorMessage = message;
 
         // Copies created from a built-in template carry its detail text; the
         // templates were rewritten, so stale derived copies are dropped.

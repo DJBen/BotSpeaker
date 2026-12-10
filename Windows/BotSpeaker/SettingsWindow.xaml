@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Bot Speaker Settings"
         Icon="Assets/BotSpeaker.png"
-        Width="560" Height="560"
+        Width="560" Height="680"
         MinWidth="480" MinHeight="480"
         WindowStartupLocation="CenterOwner">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -68,6 +68,24 @@
 
             <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="0,10,0,0"
                        Text="Select the cable's playback device (CABLE Input) above, then in Zoom, Meet, or Teams choose CABLE Output as your microphone."/>
+
+            <CheckBox x:Name="ExclusiveCheck" Margin="0,12,0,0" Checked="OnExclusiveChanged" Unchecked="OnExclusiveChanged">
+                <TextBlock Text="Keep local speech off system audio (exclusive mode on virtual cables)" TextWrapping="Wrap"/>
+            </CheckBox>
+            <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="20,4,0,0"
+                       Text="Notetakers that record every output would otherwise hear this computer's speaker twice: on the microphone and in system audio. Exclusive mode delivers it to the cable's microphone only. Other apps cannot play to the cable while BotSpeaker holds it."/>
+            <CheckBox x:Name="PreflightCheck" Margin="0,10,0,0" Checked="OnPreflightChanged" Unchecked="OnPreflightChanged">
+                <TextBlock Text="Check routing before meetings with local speakers" TextWrapping="Wrap"/>
+            </CheckBox>
+            <TextBlock x:Name="FeedStatus" FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="0,10,0,0"/>
+            <DockPanel Margin="0,10,0,0">
+                <Button x:Name="CheckRoutingButton" Content="Check Routing" Padding="10,4" Click="OnCheckRoutingClick"/>
+                <Button x:Name="MakeDefaultMicButton" Padding="10,4" Margin="8,0,0,0" HorizontalAlignment="Left"
+                        Visibility="Collapsed" Click="OnMakeDefaultMicClick"/>
+            </DockPanel>
+            <TextBlock FontSize="11" Foreground="Gray" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Text="Plays a short tone through the selected output (calls using the cable will hear it) and listens on every microphone and output loopback."/>
+            <TextBlock x:Name="RoutingResult" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
             <TextBlock x:Name="Feedback" FontSize="11" Foreground="Gray" Margin="0,12,0,0" Visibility="Collapsed"/>
         </StackPanel>
     </ScrollViewer>

@@ -61,6 +61,17 @@ public sealed class ControlApi
                     return ControlServer.Response.Ok(new JsonObject { ["ok"] = true, ["outputs"] = OutputsPayload(), ["selected"] = _model.SelectedDeviceId });
                 case ("POST", ["outputs", "select"]):
                     return SelectOutput(request);
+                case ("GET", ["routing"]):
+                    return ControlServer.Response.Ok(new JsonObject { ["ok"] = true, ["micFeed"] = MicFeedPayload(), ["routing"] = _model.LastRoutingCheck?.ToJson() });
+                case ("POST", ["routing", "check"]):
+                    return ControlServer.Response.Ok(new JsonObject { ["ok"] = true, ["micFeed"] = MicFeedPayload(), ["routing"] = (await _model.CheckRoutingAsync()).ToJson() });
+                case ("POST", ["routing", "default-mic"]):
+                    return await SetDefaultMicAsync(request);
+                case ("POST", ["routing", "exclusive"]):
+                    var exclusive = request.Json()?["enabled"] is JsonValue enabledValue && enabledValue.TryGetValue<bool>(out var enabled)
+                        ? enabled : throw new ControlError(400, "Send {\"enabled\": true|false}.", "bad_request");
+                    _model.ExclusiveMicFeed = exclusive;
+                    return ControlServer.Response.Ok(new JsonObject { ["ok"] = true, ["micFeed"] = MicFeedPayload() });
                 case ("GET", ["models"]):
                     return ControlServer.Response.Ok(new JsonObject {
                         ["ok"] = true, ["selected"] = _model.ModelId,
@@ -253,6 +264,30 @@ public sealed class ControlApi
         return ControlServer.Response.Ok(new JsonObject { ["ok"] = true, ["selected"] = new JsonObject { ["uid"] = match.Id, ["name"] = match.Name } });
     }
 
+    private async Task<ControlServer.Response> SetDefaultMicAsync(ControlServer.Request request)
+    {
+        var wanted = StringValue(request.Json()?["name"])?.Trim();
+        if (string.IsNullOrEmpty(wanted))
+        {
+            var check = _model.LastRoutingCheck ?? await _model.CheckRoutingAsync();
+            wanted = check.MicsReached.FirstOrDefault()
+                ?? throw new ControlError(409, "No microphone heard BotSpeaker's output, so there is none to make default.", "no_mic");
+        }
+        var name = DefaultMicrophone.Set(wanted);
+        var routing = await _model.CheckRoutingAsync();
+        return ControlServer.Response.Ok(new JsonObject { ["ok"] = true, ["defaultMic"] = name, ["routing"] = routing.ToJson() });
+    }
+
+    private JsonObject MicFeedPayload() => new()
+    {
+        ["exclusivePreferred"] = _model.ExclusiveMicFeed,
+        ["mode"] = _model.Feed.WouldUseExclusive(_model.SelectedDeviceName) ? "exclusive" : "shared",
+        ["open"] = _model.Feed.IsOpen,
+        ["activeMode"] = _model.Feed.ActiveMode?.ToString().ToLowerInvariant(),
+        ["format"] = _model.Feed.ActiveFormat,
+        ["checkBeforeMeetings"] = _model.Settings.CheckRoutingBeforeMeetings,
+    };
+
     private async Task<ControlServer.Response> VoicesAsync(ControlServer.Request request)
     {
         if (Boolean(request.Query.GetValueOrDefault("refresh")) == true) await _model.RefreshVoicesAsync();
@@ -375,6 +410,8 @@ public sealed class ControlApi
             ["app"] = new JsonObject { ["version"] = _version, ["pid"] = Environment.ProcessId, ["platform"] = "windows" },
             ["apiKeyConfigured"] = _model.HasApiKey,
             ["output"] = output is null ? null : new JsonObject { ["uid"] = output.Id, ["name"] = output.Name },
+            ["micFeed"] = MicFeedPayload(),
+            ["routing"] = _model.LastRoutingCheck?.ToJson(),
             ["voice"] = new JsonObject { ["id"] = _model.VoiceId, ["name"] = _model.SelectedVoiceName },
             ["player"] = new JsonObject
             {

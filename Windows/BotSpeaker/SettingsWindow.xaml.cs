@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Navigation;
 
 namespace BotSpeaker;
@@ -50,6 +51,10 @@ public partial class SettingsWindow : Window
                 .Concat(outputs.Select(d => d.IsVirtualCable ? $"{d.Name} — recommended" : d.Name))
                 .ToList();
             OutputCombo.SelectedIndex = outputs.FindIndex(d => d.Id == _model.SelectedDeviceId) + 1;
+            ExclusiveCheck.IsChecked = _model.ExclusiveMicFeed;
+            PreflightCheck.IsChecked = _model.Settings.CheckRoutingBeforeMeetings;
+            FeedStatus.Text = _model.MicFeedDescription;
+            ShowRouting(_model.LastRoutingCheck);
         }
         finally
         {
@@ -124,6 +129,66 @@ public partial class SettingsWindow : Window
         {
             _model.SelectedDeviceId = outputs[index].Id;
         }
+    }
+
+    private void OnExclusiveChanged(object sender, RoutedEventArgs e)
+    {
+        if (_suppressUiEvents) return;
+        _model.ExclusiveMicFeed = ExclusiveCheck.IsChecked == true;
+    }
+
+    private void OnPreflightChanged(object sender, RoutedEventArgs e)
+    {
+        if (_suppressUiEvents) return;
+        _model.Settings.CheckRoutingBeforeMeetings = PreflightCheck.IsChecked == true;
+        _model.Settings.Save();
+    }
+
+    private async void OnCheckRoutingClick(object sender, RoutedEventArgs e)
+    {
+        CheckRoutingButton.IsEnabled = false;
+        CheckRoutingButton.Content = "Checking…";
+        try
+        {
+            ShowRouting(await _model.CheckRoutingAsync());
+        }
+        catch (Exception error)
+        {
+            RoutingResult.Text = error.Message;
+            RoutingResult.Foreground = Brushes.Red;
+            RoutingResult.Visibility = Visibility.Visible;
+        }
+        finally
+        {
+            CheckRoutingButton.IsEnabled = true;
+            CheckRoutingButton.Content = "Check Routing";
+        }
+    }
+
+    private async void OnMakeDefaultMicClick(object sender, RoutedEventArgs e)
+    {
+        if (_model.LastRoutingCheck?.MicsReached.FirstOrDefault() is not string mic) return;
+        try
+        {
+            var name = DefaultMicrophone.Set(mic);
+            ShowFeedback($"{name} is now the Windows default microphone.");
+            ShowRouting(await _model.CheckRoutingAsync());
+        }
+        catch (Exception error)
+        {
+            ShowFeedback(error.Message);
+        }
+    }
+
+    private void ShowRouting(RoutingCheckResult? result)
+    {
+        if (result is null) { RoutingResult.Visibility = Visibility.Collapsed; MakeDefaultMicButton.Visibility = Visibility.Collapsed; return; }
+        RoutingResult.Text = (result.Passed ? "✓ Routing passed. " : "✗ Routing failed. ") + result.Summary;
+        RoutingResult.Foreground = result.Passed ? (result.DefaultMicReached ? Brushes.Green : Brushes.DarkOrange) : Brushes.Red;
+        RoutingResult.Visibility = Visibility.Visible;
+        var mic = result.MicsReached.FirstOrDefault();
+        MakeDefaultMicButton.Content = $"Make {mic} the Default Microphone";
+        MakeDefaultMicButton.Visibility = mic is not null && !result.DefaultMicReached ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnRefreshDevicesClick(object sender, RoutedEventArgs e)

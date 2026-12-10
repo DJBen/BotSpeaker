@@ -6,7 +6,9 @@ using NAudio.Wave;
 namespace BotSpeaker;
 
 /// <summary>Adapts local playback to the prepare/dispatch lifecycle used by Recall. Each local speaker
-/// turn gets its own player so overlapping local speakers can play together on the selected output.
+/// turn is mixed into the app's <see cref="MicFeed"/>, which the meeting holds open from start to end, so
+/// overlapping local speakers play together and, on a virtual cable, stay off every output loopback.
+/// Before the first local turn the routing check proves that (unless turned off in settings).
 /// When usesRecall is false, nothing is sent to Recall, so local-only meetings need no Recall setup.</summary>
 public sealed class LocalMeetingSpeech : IRecallMeetingSpeech
 {
@@ -14,15 +16,20 @@ public sealed class LocalMeetingSpeech : IRecallMeetingSpeech
     {
         public readonly string Path = path;
         public readonly JsonObject State = state;
-        public WasapiOut? Player;
+        public MicFeed.Input? Input;
         public AudioFileReader? Audio;
-        public void Release() { var player = Player; Player = null; player?.Dispose(); Audio?.Dispose(); Audio = null; }
+        public void Release(MicFeed feed) { var input = Input; Input = null; feed.Remove(input); Audio?.Dispose(); Audio = null; }
     }
     private readonly AppModel model;
     private readonly Func<string, JsonObject, Task<JsonObject>> remote;
     private readonly bool usesRecall;
     private readonly string output, speechModel;
     private readonly CancellationTokenSource cancellation;
+    private readonly IDisposable feedLease;
+    private Task<RoutingCheckResult>? routingCheck;
+
+    /// <summary>The routing check this meeting ran before its first local turn, if any.</summary>
+    public RoutingCheckResult? Routing { get; private set; }
     private readonly Dictionary<string, Job> jobs = [];
     private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
     public LocalMeetingSpeech(AppModel model, Func<string, JsonObject, Task<JsonObject>> remote, CancellationToken token, bool usesRecall = true)
@@ -33,6 +40,9 @@ public sealed class LocalMeetingSpeech : IRecallMeetingSpeech
         output = model.SelectedDeviceId; speechModel = model.ModelId;
         using var device = AudioDeviceManager.Device(output);
         if (device == null || device.State != DeviceState.Active) throw new AppException("Choose an available host output in Settings.");
+        model.Player.SelectOutputDevice(output);
+        // Owning the device for the whole meeting surfaces a busy or locked cable now, not mid-meeting.
+        feedLease = model.Feed.Hold();
         cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         model.IsRecallHostActive = true;
     }
@@ -41,6 +51,7 @@ public sealed class LocalMeetingSpeech : IRecallMeetingSpeech
     {
         if (action == "prepare" && IsLocal(body["botId"]?.GetValue<string>()))
         {
+            await EnsureRoutingAsync();
             var key = new CredentialStore().Read();
             if (string.IsNullOrEmpty(key)) throw new AppException("Configure ElevenLabs before preparing host speech.");
             var clip = await new ElevenLabsClient().SynthesizeAsync(body["text"]!.GetValue<string>(), body["voice"]!.GetValue<string>(),
@@ -54,24 +65,30 @@ public sealed class LocalMeetingSpeech : IRecallMeetingSpeech
         }
         if (body["id"]?.GetValue<string>() is string jobId && jobs.TryGetValue(jobId, out var job))
         {
-            if (action == "cancel") { job.Release(); if (job.State["status"]?.GetValue<string>() != "finished_dispatching") job.State["status"] = "cancelled"; }
+            if (action == "cancel") { job.Release(model.Feed); if (job.State["status"]?.GetValue<string>() != "finished_dispatching") job.State["status"] = "cancelled"; }
             else if (action == "dispatch") {
                 if (job.State["status"]?.GetValue<string>() != "prepared") throw new AppException("Host speech is no longer prepared.");
                 cancellation.Token.ThrowIfCancellationRequested();
-                using var device = AudioDeviceManager.Device(output) ?? throw new AppException("Host output is no longer available.");
-                if (device.State != DeviceState.Active) throw new AppException("Host output is no longer available.");
                 job.Audio = new AudioFileReader(job.Path) { Volume = (float)model.OutputVolume };
-                var player = job.Player = new WasapiOut(device, AudioClientShareMode.Shared, true, 100);
-                player.Init(job.Audio);
-                player.PlaybackStopped += (_, args) => dispatcher.InvokeAsync(() => {
-                    if (job.Player != player || job.State["status"]?.GetValue<string>() != "dispatched") return;
-                    job.State["status"] = args.Exception == null ? "finished_dispatching" : "failed";
-                    if (args.Exception != null) job.State["error"] = args.Exception.Message;
-                    job.Release();
-                });
                 job.State["status"] = "dispatched";
                 job.State["acceptedAtEpoch"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0;
-                player.Play();
+                MicFeed.Input? input = null;
+                try
+                {
+                    input = job.Input = model.Feed.Add(job.Audio, error => {
+                        if (job.Input != input || job.State["status"]?.GetValue<string>() != "dispatched") return;
+                        job.State["status"] = error == null ? "finished_dispatching" : "failed";
+                        if (error != null) job.State["error"] = error.Message;
+                        job.Release(model.Feed);
+                    });
+                }
+                catch
+                {
+                    job.State["status"] = "prepared";
+                    job.State.Remove("acceptedAtEpoch");
+                    job.Release(model.Feed);
+                    throw;
+                }
             }
             else if (action != "status") throw new AppException("Unsupported action for host speech.");
             return new() { ["job"] = job.State.DeepClone() };
@@ -88,11 +105,24 @@ public sealed class LocalMeetingSpeech : IRecallMeetingSpeech
         }
         return result;
     }
+    /// <summary>Runs the routing check once, before the first local turn is synthesized. A failure stops the
+    /// meeting: local speech would otherwise reach the notetaker's system channel or no microphone at all.</summary>
+    private async Task EnsureRoutingAsync()
+    {
+        if (!model.Settings.CheckRoutingBeforeMeetings) return;
+        routingCheck ??= dispatcher.InvokeAsync(() => model.CheckRoutingAsync(cancellation.Token)).Task.Unwrap();
+        var result = await routingCheck;
+        Routing = result;
+        if (!result.Passed)
+            throw new AppException("Audio routing check failed, so the meeting did not start.\n" + result.Summary +
+                "\nRun the check from Settings → Audio routing, or turn off the pre-meeting check there.");
+    }
+
     private JsonArray LocalJobs() => new(jobs.Values.Select(job => (JsonNode)job.State.DeepClone()).ToArray());
     public void Dispose()
     {
         cancellation.Cancel();
-        foreach (var job in jobs.Values) { job.Release(); job.State["status"] = "cancelled"; }
-        jobs.Clear(); cancellation.Dispose(); model.IsRecallHostActive = false;
+        foreach (var job in jobs.Values) { job.Release(model.Feed); job.State["status"] = "cancelled"; }
+        jobs.Clear(); cancellation.Dispose(); feedLease.Dispose(); model.IsRecallHostActive = false;
     }
 }
